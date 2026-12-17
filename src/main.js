@@ -100,6 +100,7 @@ ${street.railing(art)}
 </div>
 <div class="vignette" aria-hidden="true"></div>
 ${data.owner.tagline ? `<p class="subline">${esc(data.owner.tagline)}</p>` : ''}
+<nav class="skyboard" aria-label="入居者一覧（回覧板）">${kairanHTML(false)}</nav>
 </div>`;
 }
 
@@ -168,6 +169,7 @@ const roomEl = $('#room');
 
 function showStreet() {
   currentId = null;
+  document.body.classList.add('on-street');
   roomEl.hidden = true;
   roomEl.innerHTML = '';
   streetEl.hidden = false;
@@ -179,6 +181,7 @@ function showStreet() {
 
 function showRoom(r) {
   currentId = r.id;
+  document.body.classList.remove('on-street');
   visited.add(r.id);
   localStorage.setItem('akari-visited', JSON.stringify([...visited]));
   streetEl.hidden = true;
@@ -191,7 +194,14 @@ function showRoom(r) {
   renderKairan();
   const pan = $('.pan', roomEl);
   // スワイプできる画面（スマホの縦画面）のときだけ、絵の真ん中から見せる
-  if (getComputedStyle(pan).overflowX === 'auto') pan.scrollLeft = (pan.scrollWidth - pan.clientWidth) / 2;
+  if (getComputedStyle(pan).overflowX === 'auto') {
+    // プロフィールは吊るした写真が真ん中に来る位置から見せる
+    const hang = $('.hang', pan);
+    const cover = $('.stage-cover', pan);
+    pan.scrollLeft = hang
+      ? cover.offsetLeft + hang.offsetLeft + hang.offsetWidth / 2 - pan.clientWidth / 2
+      : (pan.scrollWidth - pan.clientWidth) / 2;
+  }
 }
 
 function route() {

@@ -223,13 +223,20 @@ body.is-reading .nav-btn { display: none; }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
 
 /* スマホ縦画面：アパートを下に置き、上は星空をそのまま広げる */
-.skystars { display: none; }
+.skystars, .skyboard { display: none; }
+/* 空の回覧板：アパートの絵（画面の幅の 1.25 倍 × 10/16 = 78.125vw の高さ）より上だけを使う */
+.skyboard { position: absolute; left: 14px; right: 14px; top: 26px; bottom: calc(78.125vw + 10px); z-index: 4; justify-content: center; align-items: flex-start; pointer-events: none; }
+.skyboard .kairan { display: flex; flex-direction: column; max-height: 100%; }
+.skyboard .kairan-paper { flex: 1 1 auto; min-height: 0; }
 @media (max-aspect-ratio: 4/5) {
   /* 絵を画面の 1.25 倍に広げ、建物の左の壁から右の郵便受けまでが入るように切る */
   .stage { top: auto; bottom: 0; width: 125%; transform: translateX(-50.8%); }
   /* 絵の中の空はやめて、後ろに敷いた縦長の空を見せる */
   .l-sky { display: none; }
   .skystars { display: block; }
+  .skyboard { display: flex; }
+  /* 外観では空に回覧板が出ているので、ボタンは隠す */
+  body.on-street .nav-btn { display: none; }
   .subline { display: none; }
   /* 回覧板ボタンは最初は右上に置く */
   .nav-btn { left: auto; right: 10px; top: 10px; bottom: auto; width: 112px; transform: rotate(-3deg); }
@@ -240,6 +247,8 @@ body.is-reading .nav-btn { display: none; }
   .pan { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
   .pan::-webkit-scrollbar { display: none; }
   .room-scene .pan .stage-cover { left: 0; transform: translateY(-50%); }
+  /* 吊るした写真は少し小さく。紐の付け根（天井）を中心に縮めるので、紐は天井まで届いたまま */
+  .hang { scale: .8; transform-origin: 50% -11.4cqw; }
   .swipe-hint { display: block; position: absolute; left: 50%; bottom: 76px; z-index: 5; margin: 0; padding: 6px 14px; border-radius: 999px; background: #070b18b3; color: #e8e4d8; font-size: 13px; white-space: nowrap; transform: translateX(-50%); pointer-events: none; animation: hint 3.5s ease-in 1s both; }
 }
 @keyframes hint { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
