@@ -1,0 +1,317 @@
+import './style.css';
+import data from './data/rooms.json';
+import { buildArt } from './scene/art.js';
+import * as street from './scene/street.js';
+import { roomBase, roomLight, themeArt, slots } from './scene/room.js';
+
+// ---------- 部屋の設定 ----------
+// ドアの位置（外観の絵に対する %）。部屋番号ごとに固定。
+const DOOR_POS = {
+  201: [20, 28.8], 202: [41, 28.8], 203: [62, 28.8],
+  101: [20, 65.6], 102: [41, 65.6], 103: [62, 65.6]
+};
+// 部屋の種類ごとの明かりと、札に出す動作
+const LOOK = {
+  lab: { glow: '#ffcf8a', glowOp: 0.55, shade: '#efe0bf', curtain: '#6d7f8f', inside: '#ffe2a8', action: 'ドアを開ける' },
+  studio: { glow: '#ffbfa8', glowOp: 0.55, shade: '#f2d8cc', curtain: '#9a5a6a', inside: '#ffc7a0', action: 'ドアを開ける' },
+  gallery: { glow: '#ffd9a0', glowOp: 0.55, shade: '#efe0bf', curtain: '#5a6a5a', inside: '#ffe8b8', action: 'ドアを開ける' },
+  profile: { glow: '#ffc77a', glowOp: 0.6, shade: '#efe0bf', curtain: '#8a6a4a', inside: '#ffd9a0', action: 'ノックして入る' },
+  vacant: { glow: '#9fb6e0', glowOp: 0, shade: '#3a3a40', curtain: '#4a4a52', inside: '#1a1a1f', action: '空き部屋をのぞく' },
+  mail: { glow: '#ffe0b0', glowOp: 0.55, shade: '#efe0bf', curtain: '#7a5a4a', inside: '#1a1a1f', action: '手紙を書く' }
+};
+
+const rooms = data.rooms
+  .filter((r) => DOOR_POS[r.no] && LOOK[r.theme])
+  .map((r) => ({
+    ...LOOK[r.theme],
+    ...r,
+    id: r.no,
+    label: r.theme === 'vacant' ? '空室' : r.label || r.card?.title || '',
+    plate: r.no + '号室'
+  }));
+const post = { ...LOOK.mail, id: 'post', no: '〒', theme: 'mail', label: '郵便受け', plate: '郵便受け' };
+const all = [...rooms, post];
+const byId = Object.fromEntries(all.map((r) => [r.id, r]));
+
+// ---------- 小道具 ----------
+const $ = (sel, el = document) => el.querySelector(sel);
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const asset = (p) => (/^(https?:)?\/\//.test(p) ? p : import.meta.env.BASE_URL + p.replace(/^\//, ''));
+
+const visited = new Set(JSON.parse(localStorage.getItem('akari-visited') || '[]'));
+let currentId = null;
+let opening = false;
+
+// ---------- 回覧板 ----------
+function kairanHTML(withClose) {
+  return `<div class="kairan">
+<span class="clip" aria-hidden="true"></span><span class="clip-pin" aria-hidden="true"></span>
+${withClose ? '<button class="kairan-close" type="button" data-close>閉じる</button>' : ''}
+<div class="kairan-paper">
+<div class="kairan-head"><div><p class="kairan-kicker">回覧</p><h2>あかり荘 入居者のお知らせ</h2></div><span class="kairan-stamp" aria-hidden="true">回覧</span></div>
+<p class="kairan-lead">${esc(data.owner.name)} のポートフォリオです。気になる部屋をたずねてください。</p>
+<div class="kairan-table"><div class="kairan-row kairan-th" aria-hidden="true"><span>部屋</span><span>入居者</span><span>確認印</span></div><div class="kairan-rows"></div></div>
+<p class="kairan-foot">読んだら次の部屋へまわしてください</p>
+</div>
+</div>`;
+}
+
+function renderKairan() {
+  const html = all
+    .map((r) => {
+      const seen = visited.has(r.id);
+      const cur = r.id === currentId;
+      const cls = 'kairan-row' + (cur ? ' is-current' : '') + (r.theme === 'vacant' ? ' is-vacant' : '');
+      const aria = r.plate + ' ' + r.label + (seen ? '（確認済み）' : '');
+      return `<button type="button" class="${cls}" data-go="${r.id}" aria-label="${esc(aria)}"${cur ? ' aria-current="page"' : ''}>
+<span class="k-no">${esc(r.no)}</span><span class="k-name">${esc(r.label)}</span>
+<span class="k-mark"><span class="hanko${seen ? ' is-seen' : ''}">${seen ? '見' : ''}</span></span></button>`;
+    })
+    .join('');
+  document.querySelectorAll('.kairan-rows').forEach((el) => (el.innerHTML = html));
+}
+
+// ---------- 外観 ----------
+function streetHTML() {
+  const art = buildArt();
+  const doors = rooms
+    .map((r) => {
+      const [left, top] = DOOR_POS[r.no];
+      return `<button class="door" type="button" data-open="${r.id}" style="left:${left}%;top:${top}%;background:${r.inside}" aria-label="${esc(r.plate + ' ' + r.label + ' のドアを開ける')}">
+<span class="leaf"><span class="tag">${esc(r.label)}</span><span class="slot"></span><span class="knob"></span></span></button>`;
+    })
+    .join('');
+  return `<div class="scene street-scene">
+${street.skyStars(art)}
+<div class="stage">
+<div class="layer l-sky" aria-hidden="true">${street.sky(art)}</div>
+<div class="layer l-city" aria-hidden="true">${street.city(art)}</div>
+<div class="layer l-bld">
+${street.building(art)}
+<div class="sign"><h1 class="neon">あかり荘</h1></div>
+<div class="sign-legs" aria-hidden="true"></div>
+${doors}
+<button class="post" type="button" data-open="post" aria-label="郵便受け（お問い合わせ）を開ける"><span class="post-tag">〒 お問い合わせ</span></button>
+<div class="tip" aria-hidden="true" hidden><span class="tip-title"></span><span class="tip-action"></span></div>
+${street.railing(art)}
+</div>
+<div class="layer l-fg" aria-hidden="true">${street.foreground(art)}</div>
+</div>
+<div class="vignette" aria-hidden="true"></div>
+<p class="subline">${esc(data.owner.tagline)}</p>
+<nav class="skyboard" aria-label="入居者案内（回覧板）">${kairanHTML(false)}</nav>
+</div>`;
+}
+
+// ---------- 部屋の中 ----------
+function slotHTML(r) {
+  const s = slots[r.theme];
+  if (!s) return '';
+  const pos = `left:${s.left}%;top:${s.top}%;width:${s.width}%;height:${s.height}%`;
+  const inner = r.image
+    ? `<img src="${esc(asset(r.image))}" alt="${esc(r.card?.title || r.label)}">`
+    : r.theme === 'lab'
+      ? '[作品の<br>スクリーンショット]'
+      : esc(s.label);
+  return `<div class="slot-area ${s.cls}" style="${pos}">${inner}</div>`;
+}
+
+function cardHTML(r) {
+  if (r.theme === 'vacant') {
+    return `<p class="kicker">入居者募集のお知らせ</p><h2>空室</h2><p class="body">この部屋には、次の作品が入居予定です。</p>`;
+  }
+  if (r.theme === 'mail') {
+    const links = (data.contact.links || [])
+      .map((l) => (l.url ? `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>` : `<li>${esc(l.label)}：[リンク]</li>`))
+      .join('');
+    return `<p class="kicker">便箋</p><h2>お手紙はこちらへ</h2>
+${links ? `<ul class="links">${links}</ul>` : ''}
+<form id="contact-form" novalidate>
+<label>お名前<input class="pfield" type="text" name="name" autocomplete="name" required></label>
+<label>メールアドレス<input class="pfield" type="email" name="email" autocomplete="email" required></label>
+<label>メッセージ<textarea class="pfield" name="message" rows="3" required></textarea></label>
+<button class="submit" type="submit">投函する</button>
+<p class="form-status" role="status" aria-live="polite"></p>
+</form>`;
+  }
+  const c = r.card || {};
+  const meta = (c.meta || []).map((m) => `<dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd>`).join('');
+  const links = (c.links || [])
+    .map((l) => (l.url ? `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>` : `<li>${esc(l.label)}：[URL]</li>`))
+    .join('');
+  return `<p class="kicker">${esc(c.kicker)}</p><h2>${esc(c.title)}</h2>
+${c.body ? `<p class="body">${esc(c.body)}</p>` : ''}
+${meta ? `<dl>${meta}</dl>` : ''}
+${links ? `<ul class="links">${links}</ul>` : ''}`;
+}
+
+function roomHTML(r) {
+  return `<div class="enter">
+<div class="scene room-scene">
+<div class="room-bar"><a class="back" href="#/">← 廊下へ戻る</a><p class="room-plate">あかり荘　${esc(r.plate)}</p></div>
+<div class="stage-cover">${roomBase(r)}${themeArt[r.theme]}${slotHTML(r)}${roomLight(r)}</div>
+</div>
+<article class="paper">${cardHTML(r)}</article>
+</div>`;
+}
+
+// ---------- 画面の切り替え ----------
+const streetEl = $('#street');
+const roomEl = $('#room');
+
+function showStreet() {
+  currentId = null;
+  roomEl.hidden = true;
+  roomEl.innerHTML = '';
+  streetEl.hidden = false;
+  streetEl.querySelectorAll('.leaf.is-open').forEach((l) => l.classList.remove('is-open'));
+  opening = false;
+  document.title = 'あかり荘 | ' + data.owner.name;
+  renderKairan();
+}
+
+function showRoom(r) {
+  currentId = r.id;
+  visited.add(r.id);
+  localStorage.setItem('akari-visited', JSON.stringify([...visited]));
+  streetEl.hidden = true;
+  roomEl.innerHTML = roomHTML(r);
+  roomEl.hidden = false;
+  opening = false;
+  document.title = r.plate + ' | あかり荘';
+  window.scrollTo(0, 0);
+  $('.back', roomEl).focus({ preventScroll: true });
+  renderKairan();
+  const form = $('#contact-form', roomEl);
+  if (form) form.addEventListener('submit', sendLetter);
+}
+
+function route() {
+  const m = location.hash.match(/^#\/room\/(.+)$/);
+  const r = m && byId[decodeURIComponent(m[1])];
+  if (r) showRoom(r);
+  else showStreet();
+}
+
+// ドアを開けてから部屋へ。外観が出ていないときや、動きを減らす設定のときはすぐに移る。
+function openRoom(id) {
+  if (opening) return;
+  hideTip();
+  const target = '#/room/' + id;
+  const leaf = !streetEl.hidden && streetEl.querySelector(`.door[data-open="${id}"] .leaf`);
+  if (!leaf || calm()) {
+    location.hash = target;
+    return;
+  }
+  opening = true;
+  leaf.classList.add('is-open');
+  setTimeout(() => (location.hash = target), 850);
+}
+
+// ---------- 説明の札 ----------
+function showTip(id) {
+  const r = byId[id];
+  const tip = $('.tip', streetEl);
+  if (!r || !tip) return;
+  const [left, top] = r.id === 'post' ? [85.4, 71] : [DOOR_POS[r.no][0] + 3.5, DOOR_POS[r.no][1] - 7.5];
+  $('.tip-title', tip).textContent = r.plate + '｜' + (r.id === 'post' ? 'お問い合わせ' : r.label);
+  $('.tip-action', tip).textContent = '▶ ' + r.action;
+  tip.style.left = left + '%';
+  tip.style.top = top + '%';
+  tip.hidden = false;
+}
+function hideTip() {
+  const tip = $('.tip', streetEl);
+  if (tip) tip.hidden = true;
+}
+
+// ---------- 回覧板（下から出る） ----------
+const sheetWrap = $('#sheet');
+const navBtn = $('#nav-btn');
+function openSheet() {
+  sheetWrap.hidden = false;
+  navBtn.setAttribute('aria-expanded', 'true');
+  $('.kairan-close', sheetWrap).focus();
+}
+function closeSheet() {
+  if (sheetWrap.hidden) return;
+  sheetWrap.hidden = true;
+  navBtn.setAttribute('aria-expanded', 'false');
+  navBtn.focus();
+}
+
+// ---------- お問い合わせ ----------
+async function sendLetter(e) {
+  e.preventDefault();
+  const form = e.currentTarget;
+  const status = $('.form-status', form);
+  if (!form.checkValidity()) {
+    status.textContent = 'お名前、メールアドレス、メッセージをすべて書いてください。';
+    return;
+  }
+  const endpoint = data.contact.formEndpoint;
+  if (!endpoint) {
+    status.textContent = '送信先がまだ設定されていません（rooms.json の contact.formEndpoint）。';
+    return;
+  }
+  status.textContent = '投函しています…';
+  try {
+    const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error(res.status);
+    form.reset();
+    status.textContent = 'お手紙を受け取りました。ありがとうございます。';
+  } catch {
+    status.textContent = '送れませんでした。時間をおいて、もう一度お試しください。';
+  }
+}
+
+// ---------- はじめに ----------
+streetEl.innerHTML = streetHTML();
+$('#sheet-body').innerHTML = kairanHTML(true);
+
+document.addEventListener('click', (e) => {
+  const open = e.target.closest('[data-open]');
+  if (open) return openRoom(open.dataset.open);
+  const go = e.target.closest('[data-go]');
+  if (go) {
+    closeSheet();
+    if (go.dataset.go !== currentId) openRoom(go.dataset.go);
+    return;
+  }
+  if (e.target.closest('[data-close]')) closeSheet();
+});
+navBtn.addEventListener('click', () => (sheetWrap.hidden ? openSheet() : closeSheet()));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeSheet();
+});
+
+streetEl.querySelectorAll('[data-open]').forEach((el) => {
+  const on = () => showTip(el.dataset.open);
+  el.addEventListener('mouseenter', on);
+  el.addEventListener('focus', on);
+  el.addEventListener('mouseleave', hideTip);
+  el.addEventListener('blur', hideTip);
+});
+
+// 視差：マウスの位置を CSS 変数で渡す
+const scene = $('.street-scene', streetEl);
+let raf = 0;
+scene.addEventListener('mousemove', (e) => {
+  if (calm()) return;
+  const b = scene.getBoundingClientRect();
+  const x = (e.clientX - b.left) / b.width - 0.5;
+  const y = (e.clientY - b.top) / b.height - 0.5;
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    scene.style.setProperty('--mx', x.toFixed(3));
+    scene.style.setProperty('--my', y.toFixed(3));
+  });
+});
+scene.addEventListener('mouseleave', () => {
+  scene.style.setProperty('--mx', 0);
+  scene.style.setProperty('--my', 0);
+});
+
+window.addEventListener('hashchange', route);
+route();

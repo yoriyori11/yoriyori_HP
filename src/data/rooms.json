@@ -1,0 +1,72 @@
+{
+  "owner": {
+    "name": "[YOUR NAME]",
+    "tagline": "[YOUR NAME] のポートフォリオ ── 気になるドアを開けてください"
+  },
+  "rooms": [
+    {
+      "no": "201",
+      "theme": "lab",
+      "label": "[作品名]",
+      "image": "",
+      "card": {
+        "kicker": "作業メモ",
+        "title": "[作品名]",
+        "body": "[作品の説明]",
+        "meta": [{ "label": "使った技術", "value": "[技術スタック]" }],
+        "links": [
+          { "label": "GitHub", "url": "" },
+          { "label": "デモ", "url": "" }
+        ]
+      }
+    },
+    {
+      "no": "202",
+      "theme": "studio",
+      "label": "[作品名]",
+      "image": "",
+      "card": {
+        "kicker": "制作ノート",
+        "title": "[作品名]",
+        "body": "[制作の背景やこだわり]",
+        "meta": [{ "label": "制作ツール", "value": "[ツール名]" }],
+        "links": []
+      }
+    },
+    { "no": "203", "theme": "vacant" },
+    {
+      "no": "101",
+      "theme": "profile",
+      "label": "管理人室",
+      "image": "",
+      "card": {
+        "kicker": "管理人より",
+        "title": "[YOUR NAME]",
+        "body": "[自己紹介文]",
+        "meta": [
+          { "label": "好きなもの", "value": "[好きなもの]" },
+          { "label": "できること", "value": "[スキル]" }
+        ],
+        "links": []
+      }
+    },
+    {
+      "no": "102",
+      "theme": "gallery",
+      "label": "[作品名]",
+      "image": "",
+      "card": {
+        "kicker": "撮影メモ",
+        "title": "[作品名]",
+        "body": "[撮影場所・日付・ひとこと]",
+        "meta": [],
+        "links": []
+      }
+    },
+    { "no": "103", "theme": "vacant" }
+  ],
+  "contact": {
+    "formEndpoint": "",
+    "links": [{ "label": "SNS", "url": "" }]
+  }
+}
