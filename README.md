@@ -1,6 +1,6 @@
-# あかり荘 ポートフォリオ
+# よりより荘 ポートフォリオ
 
-昭和のアパート「あかり荘」を舞台にしたポートフォリオサイトです。ドアを開けると、作品ごとに内装の違う部屋に入れます。
+昭和のアパート「よりより荘」を舞台にしたポートフォリオサイトです。ドアを開けると、作品ごとに内装の違う部屋に入れます。
 
 - 素の HTML / CSS / JavaScript と Vite で作っています（フレームワークなし）
 - GitHub Pages で公開する設定が入っています
@@ -20,25 +20,29 @@ npm run preview   # できあがった dist/ を確認
 
 | 項目 | 意味 |
 |---|---|
-| `owner.name` / `owner.tagline` | 名前と、外観の左上に出る一文 |
+| `owner.name` / `owner.tagline` | 名前と、外観の左上に出る一文（`tagline` は書かなければ出ません） |
 | `rooms[].no` | 部屋番号。`201` `202` `203` `101` `102` `103` のどれか（ドアの位置が決まっています） |
 | `rooms[].theme` | 部屋の内装。`lab`（パソコン）、`studio`（イーゼル）、`gallery`（写真）、`profile`（管理人室）、`vacant`（空室） |
 | `rooms[].label` | ドアの表札と回覧板に出る名前 |
 | `rooms[].image` | 部屋の中にはめ込む画像。`public/works/` に置き、`"works/ファイル名.png"` のように書く |
 | `rooms[].card` | 部屋の下の便箋に出す説明。`kicker`（小見出し）、`title`、`body`、`meta`（項目と値の組）、`links`（ラベルと URL） |
-| `contact.formEndpoint` | お問い合わせの送信先（下を参照） |
+| `contact.googleForm` | お問い合わせの送信先（下を参照） |
 | `contact.links` | 郵便受けの便箋に出す SNS などのリンク |
 
 空室にしたい部屋は `{ "no": "203", "theme": "vacant" }` だけで大丈夫です。
 
 ## お問い合わせフォーム
 
-GitHub Pages にはメールを送る機能がないので、送信は外部サービスに任せます。
+GitHub Pages にはメールを送る機能がないので、郵便受けの便箋に書かれた内容は Google フォームに送ります。届いた内容は、フォームの「回答」タブで見られます。
 
-1. [Formspree](https://formspree.io/) でフォームを作る（無料プランあり）
-2. 表示された URL（`https://formspree.io/f/xxxxxxx`）を `contact.formEndpoint` に書く
+`contact.googleForm` に、次の2つを書きます。
 
-未設定のあいだは、投函すると「送信先がまだ設定されていません」と表示されます。
+- `action`：フォームのリンクの末尾 `viewform` を `formResponse` に変えたもの
+- `fields`：便箋の欄（`name` `email` `message`）と、フォームの各質問の番号（`entry.数字`）の組
+
+質問の番号は、フォームの「事前入力したURLを取得」で作ったリンクの中で確かめられます。フォームはログインなしで回答できる設定にしておきます。Google フォームは送れたかどうかをサイトに知らせないので、投函すると結果にかかわらず「受け取りました」と表示されます。
+
+Google フォームの代わりに [Formspree](https://formspree.io/) を使う場合は、`googleForm` を消して、`contact.formEndpoint` に Formspree の URL（`https://formspree.io/f/xxxxxxx`）を書きます。
 
 ## GitHub Pages で公開する
 

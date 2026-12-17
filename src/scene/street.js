@@ -1,4 +1,23 @@
 // アパート外観の絵（SVG）。art は buildArt() が作る草・星・街並みなどのパス。
+import personUrl from '../assets/person.png';
+import alienUrl from '../assets/alien.png';
+// 部屋ごとの窓。入居中は明かりと人影、空室は暗いまま。
+const WIN = { 201: [290, 200, "#f6c983"], 202: [500, 200, "#f2bd7c"], 203: [710, 200, "#f6c983"], 101: [290, 430, "#f8d398"], 102: [500, 430, "#f6c983"], 103: [710, 430, "#f8d398"] };
+const SIL = {
+  201: `<g clip-path="url(#w201)"><g class="s-type"><image href="${alienUrl}" x="304" y="208" width="36" height="57" filter="url(#ink)"></image></g></g>`,
+  202: `<g clip-path="url(#w202)"><g class="s-sway"><image href="${alienUrl}" x="522" y="210" width="34" height="54" filter="url(#ink)"></image></g></g>`,
+  101: "<g clip-path=\"url(#w101)\"><ellipse cx=\"340\" cy=\"476\" rx=\"14\" ry=\"10\"></ellipse><g class=\"s-head\"><circle cx=\"330\" cy=\"462\" r=\"7\"></circle><path d=\"M324 458L325 449L330 456ZM331 456L336 449L337 458Z\"></path></g><path class=\"s-tail\" d=\"M353 480q12 -2 10 -16\" stroke=\"#4a3222\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"></path></g>",
+  102: `<g clip-path="url(#w102)"><g class="s-walk"><image href="${personUrl}" x="512" y="438" width="34" height="53" filter="url(#ink)"></image></g></g>`
+};
+const windows = (vacant) => {
+  const lit = Object.keys(WIN).filter((no) => !vacant.has(no));
+  const glow = lit.map((no) => { const [x, y] = WIN[no]; return `<rect x="${x - 20}" y="${y - 15}" width="120" height="86" fill="#ffc77a" opacity=".5" filter="url(#soft)"></rect>`; }).join("\n");
+  const panes = Object.entries(WIN).map(([no, [x, y, c]]) => `<rect x="${x}" y="${y}" width="80" height="56" fill="${vacant.has(no) ? "#2b3444" : c}" stroke="#3d3b36" stroke-width="4"></rect>`).join("\n");
+  const clips = lit.map((no) => { const [x, y] = WIN[no]; return `<clipPath id="w${no}"><rect x="${x + 2}" y="${y + 2}" width="76" height="52"></rect></clipPath>`; }).join("\n");
+  const people = lit.filter((no) => SIL[no]).map((no) => SIL[no]).join("\n");
+  return `${glow}\n${panes}\n${clips}\n<g fill="#4a3222" opacity=".62" filter="url(#sil)">\n${people}\n</g>`;
+};
+
 export const skyStars = (art) => `<svg class="skystars" aria-hidden="true" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%"><path d="${art.st2}" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".5"></path><path d="${art.st1}" stroke="#fffbe8" stroke-width="2.2" stroke-linecap="round" opacity=".95"></path>
 <g class="ufo"><g transform="translate(-120 220) scale(1.4)">
 <polygon class="beam" points="-12,8 12,8 34,35 -34,35" fill="#d4ff9a" opacity=".3"></polygon>
@@ -51,7 +70,7 @@ export const city = (art) => `<svg viewBox="0 0 1000 625" preserveAspectRatio="x
 <g fill="#ffb35a"><circle cx="73" cy="470" r="3"></circle><circle cx="893" cy="470" r="3"></circle><circle cx="972" cy="470" r="3"></circle></g>
 <g fill="#ffb35a" opacity=".16"><ellipse cx="73" cy="510" rx="40" ry="44"></ellipse><ellipse cx="893" cy="510" rx="40" ry="44"></ellipse><ellipse cx="972" cy="510" rx="40" ry="44"></ellipse></g>
 </svg>`;
-export const building = (art) => `<svg aria-hidden="true" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%">
+export const building = (art, vacant = new Set()) => `<svg aria-hidden="true" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%">
 <defs>
 <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a6778"></stop><stop offset=".5" stop-color="#7b7571"></stop><stop offset="1" stop-color="#585666"></stop></linearGradient>
 <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121426" stop-opacity=".8"></stop><stop offset="1" stop-color="#121426" stop-opacity="0"></stop></linearGradient>
@@ -62,6 +81,7 @@ export const building = (art) => `<svg aria-hidden="true" viewBox="0 0 1000 625"
 <radialGradient id="warm"><stop offset="0" stop-color="#ffd59a" stop-opacity=".75"></stop><stop offset="1" stop-color="#ffd59a" stop-opacity="0"></stop></radialGradient>
 <radialGradient id="vend"><stop offset="0" stop-color="#e4f5ff" stop-opacity=".95"></stop><stop offset=".45" stop-color="#bfe3ff" stop-opacity=".4"></stop><stop offset="1" stop-color="#d9f0ff" stop-opacity="0"></stop></radialGradient>
 <filter id="paint" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"></feTurbulence><feDisplacementMap in="SourceGraphic" scale="3"></feDisplacementMap></filter>
+<filter id="ink"><feFlood flood-color="#4a3222"></feFlood><feComposite in2="SourceAlpha" operator="in"></feComposite></filter>
 <filter id="sil" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"></feGaussianBlur></filter>
 <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"></feGaussianBlur></filter>
 </defs>
@@ -82,26 +102,7 @@ export const building = (art) => `<svg aria-hidden="true" viewBox="0 0 1000 625"
 <line x1="125" y1="96" x2="835" y2="96" stroke="#bccdee" stroke-width="2" opacity=".8"></line>
 <line x1="810" y1="121" x2="810" y2="560" stroke="#4e4a48" stroke-width="5"></line>
 
-<rect x="270" y="185" width="120" height="86" fill="#ffc77a" opacity=".5" filter="url(#soft)"></rect>
-<rect x="480" y="185" width="120" height="86" fill="#ffc77a" opacity=".5" filter="url(#soft)"></rect>
-<rect x="270" y="415" width="120" height="86" fill="#ffc77a" opacity=".5" filter="url(#soft)"></rect>
-<rect x="480" y="415" width="120" height="86" fill="#ffc77a" opacity=".5" filter="url(#soft)"></rect>
-<rect x="290" y="200" width="80" height="56" fill="#f6c983" stroke="#3d3b36" stroke-width="4"></rect>
-<rect x="500" y="200" width="80" height="56" fill="#f2bd7c" stroke="#3d3b36" stroke-width="4"></rect>
-<rect x="710" y="200" width="80" height="56" fill="#2b3444" stroke="#3d3b36" stroke-width="4"></rect>
-<rect x="290" y="430" width="80" height="56" fill="#f8d398" stroke="#3d3b36" stroke-width="4"></rect>
-<rect x="500" y="430" width="80" height="56" fill="#f6c983" stroke="#3d3b36" stroke-width="4"></rect>
-<rect x="710" y="430" width="80" height="56" fill="#2b3444" stroke="#3d3b36" stroke-width="4"></rect>
-<clipPath id="w201"><rect x="292" y="202" width="76" height="52"></rect></clipPath>
-<clipPath id="w202"><rect x="502" y="202" width="76" height="52"></rect></clipPath>
-<clipPath id="w101"><rect x="292" y="432" width="76" height="52"></rect></clipPath>
-<clipPath id="w102"><rect x="502" y="432" width="76" height="52"></rect></clipPath>
-<g fill="#4a3222" opacity=".62" filter="url(#sil)">
-<g clip-path="url(#w201)"><g class="s-type"><circle cx="322" cy="222" r="9"></circle><path d="M304 256C306 240 314 234 322 234C330 234 338 240 340 256Z"></path></g></g>
-<g clip-path="url(#w202)"><g class="s-sway"><path d="M538 238C538 222 546 212 556 212C566 212 574 222 574 238L574 240L571 256L566 246L561 256L556 246L551 256L546 246L541 256L538 240Z"></path><ellipse cx="556" cy="228" rx="5" ry="3.6" fill="#d4ff9a"></ellipse><path class="s-arm" d="M540 240q-8 -4 -10 -12q-2 -6 -8 -8" stroke="#4a3222" stroke-width="4" fill="none" stroke-linecap="round"></path></g></g>
-<g clip-path="url(#w101)"><ellipse cx="340" cy="476" rx="14" ry="10"></ellipse><g class="s-head"><circle cx="330" cy="462" r="7"></circle><path d="M324 458L325 449L330 456ZM331 456L336 449L337 458Z"></path></g><path class="s-tail" d="M353 480q12 -2 10 -16" stroke="#4a3222" stroke-width="3" fill="none" stroke-linecap="round"></path></g>
-<g clip-path="url(#w102)"><g class="s-walk"><circle cx="528" cy="452" r="9"></circle><path d="M510 486C512 470 520 464 528 464C536 464 544 470 546 486Z"></path></g><circle cx="562" cy="474" r="6"></circle><circle cx="568" cy="468" r="5"></circle><rect x="558" y="478" width="12" height="8"></rect></g>
-</g>
+${windows(vacant)}
 
 <path d="${art.wbars}" stroke="#3a3833" stroke-width="3"></path>
 <path d="${art.frames}" fill="#24242a"></path>

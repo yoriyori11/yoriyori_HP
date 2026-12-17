@@ -34,7 +34,7 @@ button { font: inherit; }
 
 /* 看板 */
 .sign { position: absolute; left: 40.5%; top: 4.8%; width: 15%; height: 7.04%; display: flex; align-items: center; justify-content: center; background: #15110e; border: 3px solid #3a2a1c; }
-.sign h1 { margin: 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 2.5cqw; letter-spacing: .12em; color: #ffd9c2; text-shadow: 0 0 6px #ff6a3d, 0 0 16px #ff6a3d, 0 0 36px #ff3d5a; white-space: nowrap; }
+.sign h1 { margin: 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 2.2cqw; letter-spacing: .12em; color: #ffd9c2; text-shadow: 0 0 6px #ff6a3d, 0 0 16px #ff6a3d, 0 0 36px #ff3d5a; white-space: nowrap; }
 .sign-legs { position: absolute; left: 42.6%; top: 11.8%; width: 10.8%; height: 3.4%; border-left: 4px solid #3a2a1c; border-right: 4px solid #3a2a1c; }
 
 /* ============ ドア ============ */
@@ -43,7 +43,7 @@ button { font: inherit; }
 .leaf { position: absolute; inset: 0; background: linear-gradient(165deg, #a6bbac, #7e9385 55%, #67786d); box-shadow: inset 0 0 0 .3cqw #62756a, inset 0 -2.4cqw 1.6cqw -1.2cqw #8a5530; transform-origin: left center; transition: transform .8s cubic-bezier(.6, .05, .3, 1); display: flex; flex-direction: column; align-items: center; gap: 1cqw; padding-top: 2cqw; }
 .door:hover .leaf { transform: rotateY(-20deg); }
 .leaf.is-open, .door:hover .leaf.is-open { transform: rotateY(-100deg); }
-.tag { font-size: .85cqw; background: #efe9d8; color: #2a2620; padding: .25cqw .5cqw; max-width: 78%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag { font-size: .85cqw; line-height: 1.35; text-align: center; background: #efe9d8; color: #2a2620; padding: .25cqw .5cqw; max-width: 86%; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .slot { width: 55%; height: .6cqw; background: #2b302c; }
 .knob { position: absolute; right: 12%; top: 50%; width: .9cqw; height: .9cqw; border-radius: 50%; background: #d8d2bd; }
 
@@ -130,6 +130,32 @@ button { font: inherit; }
 .submit:focus-visible { outline: 3px solid #2a2620; outline-offset: 3px; }
 .form-status { margin: 0; font-size: 14px; color: #8a4a2c; }
 
+/* 横長の画面：部屋を左、便箋を右に並べ、スクロールせずに読めるようにする */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .enter { display: flex; height: 100vh; height: 100svh; min-height: 480px; }
+  .room-scene { flex: 1; min-width: 0; height: 100%; }
+  /* 作品の画像は部屋の左寄りにあるので、絵は左端にそろえて右側を切る */
+  .room-scene .stage-cover { left: 0; transform: translateY(-50%); }
+  .enter > .paper { flex: 0 0 clamp(340px, 32vw, 460px); width: auto; height: 100%; margin: 0; padding: 72px 32px 100px; overflow-y: auto; box-shadow: -12px 0 30px #0008; }
+  .enter > .paper::before { top: 0; }
+  .enter > .paper h2 { font-size: 26px; }
+  .enter > .paper .body, .paper dl, .paper .links { font-size: 15px; }
+  .enter > .paper dl { grid-template-columns: 1fr; }
+  .enter > .paper dd { margin-bottom: 4px; }
+}
+
+/* 手紙（お問い合わせ）：外観の上に便箋を1枚出す */
+#letter .backdrop { z-index: 60; }
+.letter-wrap { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 24px 14px; pointer-events: none; }
+.paper.letter { pointer-events: auto; width: min(560px, 100%); max-height: calc(100svh - 48px); margin: 0; padding: 48px clamp(20px, 5vw, 40px) 32px; overflow-y: auto; transform: rotate(-1deg); box-shadow: 0 24px 60px #000c; animation: letter .45s cubic-bezier(.2, .8, .3, 1); }
+.paper.letter::before { top: 0; }
+.letter h2 { font-size: 26px; }
+.letter-close { all: unset; cursor: pointer; position: absolute; top: 12px; left: 16px; padding: 4px 14px; border-radius: 999px; background: #2a2620; color: #f1e6cc; font-size: 13px; font-weight: 700; line-height: 1.6; }
+.letter-close:focus-visible { outline: 3px solid #b8402f; outline-offset: 2px; }
+.stamp { position: absolute; top: 14px; right: 18px; width: 52px; height: 62px; display: flex; align-items: center; justify-content: center; background: #c8352a; color: #fff3e0; font-size: 26px; font-weight: 700; outline: 3px dashed #efe6cf; outline-offset: -6px; transform: rotate(4deg); }
+@keyframes letter { from { opacity: 0; transform: translateY(60px) rotate(4deg) scale(.9); } }
+body.is-reading .nav-btn { display: none; }
+
 /* ============ 回覧板 ============ */
 .kairan { pointer-events: auto; position: relative; width: 100%; max-width: 460px; padding: 34px 16px 18px; background: #b98a58; border: 3px solid #8a6038; border-radius: 14px; box-shadow: 0 14px 40px #000b, inset 0 0 0 2px #d4a978; transform: rotate(-1deg); }
 .clip { position: absolute; top: -14px; left: 50%; width: 120px; height: 40px; margin-left: -60px; border-radius: 8px 8px 14px 14px; background: linear-gradient(#eef1f3, #9aa1a8); box-shadow: 0 3px 6px #0007; }
@@ -180,5 +206,5 @@ button { font: inherit; }
 /* 動きを減らす設定 */
 @media (prefers-reduced-motion: reduce) {
   .leaf, .layer { transition: none; }
-  .flick, .neon, .ff, .s-type, .s-sway, .s-arm, .s-head, .s-tail, .s-walk, .s-hop, .car, .ufo, .beam, .blink, .tip, .post, .poke, .hum, .enter, .sheet { animation: none; }
+  .flick, .neon, .ff, .s-type, .s-sway, .s-arm, .s-head, .s-tail, .s-walk, .s-hop, .car, .ufo, .beam, .blink, .tip, .post, .poke, .hum, .enter, .sheet, .letter { animation: none; }
 }

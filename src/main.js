@@ -49,7 +49,7 @@ function kairanHTML(withClose) {
 <span class="clip" aria-hidden="true"></span><span class="clip-pin" aria-hidden="true"></span>
 ${withClose ? '<button class="kairan-close" type="button" data-close>閉じる</button>' : ''}
 <div class="kairan-paper">
-<div class="kairan-head"><div><p class="kairan-kicker">回覧</p><h2>あかり荘 入居者のお知らせ</h2></div><span class="kairan-stamp" aria-hidden="true">回覧</span></div>
+<div class="kairan-head"><div><p class="kairan-kicker">回覧</p><h2>よりより荘 入居者のお知らせ</h2></div><span class="kairan-stamp" aria-hidden="true">回覧</span></div>
 <p class="kairan-lead">${esc(data.owner.name)} のポートフォリオです。気になる部屋をたずねてください。</p>
 <div class="kairan-table"><div class="kairan-row kairan-th" aria-hidden="true"><span>部屋</span><span>入居者</span><span>確認印</span></div><div class="kairan-rows"></div></div>
 <p class="kairan-foot">読んだら次の部屋へまわしてください</p>
@@ -88,8 +88,8 @@ ${street.skyStars(art)}
 <div class="layer l-sky" aria-hidden="true">${street.sky(art)}</div>
 <div class="layer l-city" aria-hidden="true">${street.city(art)}</div>
 <div class="layer l-bld">
-${street.building(art)}
-<div class="sign"><h1 class="neon">あかり荘</h1></div>
+${street.building(art, new Set(rooms.filter((r) => r.theme === 'vacant').map((r) => r.no)))}
+<div class="sign"><h1 class="neon">よりより荘</h1></div>
 <div class="sign-legs" aria-hidden="true"></div>
 ${doors}
 <button class="post" type="button" data-open="post" aria-label="郵便受け（お問い合わせ）を開ける"><span class="post-tag">〒 お問い合わせ</span></button>
@@ -99,7 +99,7 @@ ${street.railing(art)}
 <div class="layer l-fg" aria-hidden="true">${street.foreground(art)}</div>
 </div>
 <div class="vignette" aria-hidden="true"></div>
-<p class="subline">${esc(data.owner.tagline)}</p>
+${data.owner.tagline ? `<p class="subline">${esc(data.owner.tagline)}</p>` : ''}
 <nav class="skyboard" aria-label="入居者案内（回覧板）">${kairanHTML(false)}</nav>
 </div>`;
 }
@@ -125,7 +125,9 @@ function cardHTML(r) {
     const links = (data.contact.links || [])
       .map((l) => (l.url ? `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>` : `<li>${esc(l.label)}：[リンク]</li>`))
       .join('');
-    return `<p class="kicker">便箋</p><h2>お手紙はこちらへ</h2>
+    return `<button class="letter-close" type="button" data-close-letter>閉じる</button>
+<span class="stamp" aria-hidden="true">〒</span>
+<p class="kicker">便箋</p><h2 id="letter-title">${esc(data.owner.name)} さんへ</h2>
 ${links ? `<ul class="links">${links}</ul>` : ''}
 <form id="contact-form" novalidate>
 <label>お名前<input class="pfield" type="text" name="name" autocomplete="name" required></label>
@@ -149,7 +151,7 @@ ${links ? `<ul class="links">${links}</ul>` : ''}`;
 function roomHTML(r) {
   return `<div class="enter">
 <div class="scene room-scene">
-<div class="room-bar"><a class="back" href="#/">← 廊下へ戻る</a><p class="room-plate">あかり荘　${esc(r.plate)}</p></div>
+<div class="room-bar"><a class="back" href="#/">← 廊下へ戻る</a><p class="room-plate">よりより荘　${esc(r.plate)}</p></div>
 <div class="stage-cover">${roomBase(r)}${themeArt[r.theme]}${slotHTML(r)}${roomLight(r)}</div>
 </div>
 <article class="paper">${cardHTML(r)}</article>
@@ -167,7 +169,7 @@ function showStreet() {
   streetEl.hidden = false;
   streetEl.querySelectorAll('.leaf.is-open').forEach((l) => l.classList.remove('is-open'));
   opening = false;
-  document.title = 'あかり荘 | ' + data.owner.name;
+  document.title = 'よりより荘 | ' + data.owner.name;
   renderKairan();
 }
 
@@ -179,17 +181,22 @@ function showRoom(r) {
   roomEl.innerHTML = roomHTML(r);
   roomEl.hidden = false;
   opening = false;
-  document.title = r.plate + ' | あかり荘';
+  document.title = r.plate + ' | よりより荘';
   window.scrollTo(0, 0);
   $('.back', roomEl).focus({ preventScroll: true });
   renderKairan();
-  const form = $('#contact-form', roomEl);
-  if (form) form.addEventListener('submit', sendLetter);
 }
 
 function route() {
   const m = location.hash.match(/^#\/room\/(.+)$/);
-  const r = m && byId[decodeURIComponent(m[1])];
+  const id = m && decodeURIComponent(m[1]);
+  if (id === 'post') {
+    history.replaceState(null, '', '#/');
+    showStreet();
+    openLetter();
+    return;
+  }
+  const r = id && byId[id];
   if (r) showRoom(r);
   else showStreet();
 }
@@ -198,6 +205,7 @@ function route() {
 function openRoom(id) {
   if (opening) return;
   hideTip();
+  if (id === 'post') return openLetter();
   const target = '#/room/' + id;
   const leaf = !streetEl.hidden && streetEl.querySelector(`.door[data-open="${id}"] .leaf`);
   if (!leaf || calm()) {
@@ -241,7 +249,30 @@ function closeSheet() {
   navBtn.focus();
 }
 
-// ---------- お問い合わせ ----------
+// ---------- お問い合わせ（手紙） ----------
+const letterWrap = $('#letter');
+const letterBody = $('#letter-body');
+let letterOpener = null;
+function openLetter() {
+  if (!letterWrap.hidden) return;
+  letterOpener = document.activeElement;
+  letterBody.innerHTML = cardHTML(post);
+  $('#contact-form', letterBody).addEventListener('submit', sendLetter);
+  letterWrap.hidden = false;
+  document.body.classList.add('is-reading');
+  visited.add(post.id);
+  localStorage.setItem('akari-visited', JSON.stringify([...visited]));
+  renderKairan();
+  $('.letter-close', letterBody).focus();
+}
+function closeLetter() {
+  if (letterWrap.hidden) return;
+  letterWrap.hidden = true;
+  letterBody.innerHTML = '';
+  document.body.classList.remove('is-reading');
+  if (letterOpener && document.contains(letterOpener)) letterOpener.focus();
+}
+
 async function sendLetter(e) {
   e.preventDefault();
   const form = e.currentTarget;
@@ -250,15 +281,23 @@ async function sendLetter(e) {
     status.textContent = 'お名前、メールアドレス、メッセージをすべて書いてください。';
     return;
   }
+  const gf = data.contact.googleForm;
   const endpoint = data.contact.formEndpoint;
-  if (!endpoint) {
-    status.textContent = '送信先がまだ設定されていません（rooms.json の contact.formEndpoint）。';
+  if (!gf?.action && !endpoint) {
+    status.textContent = '送信先がまだ設定されていません（rooms.json の contact.googleForm）。';
     return;
   }
   status.textContent = '投函しています…';
   try {
-    const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-    if (!res.ok) throw new Error(res.status);
+    if (gf?.action) {
+      // Google フォームは別のサイトからの送信に返事を見せないので、送れたかどうかは確かめられない
+      const body = new URLSearchParams();
+      for (const [key, entry] of Object.entries(gf.fields)) body.append(entry, form.elements[key].value);
+      await fetch(gf.action, { method: 'POST', mode: 'no-cors', body });
+    } else {
+      const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(res.status);
+    }
     form.reset();
     status.textContent = 'お手紙を受け取りました。ありがとうございます。';
   } catch {
@@ -280,10 +319,14 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (e.target.closest('[data-close]')) closeSheet();
+  if (e.target.closest('[data-close-letter]')) closeLetter();
 });
 navBtn.addEventListener('click', () => (sheetWrap.hidden ? openSheet() : closeSheet()));
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeSheet();
+  if (e.key === 'Escape') {
+    closeSheet();
+    closeLetter();
+  }
 });
 
 streetEl.querySelectorAll('[data-open]').forEach((el) => {

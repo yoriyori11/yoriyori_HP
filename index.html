@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>あかり荘</title>
-<meta name="description" content="昭和のアパート「あかり荘」をめぐるポートフォリオ">
+<title>よりより荘</title>
+<meta name="description" content="昭和のアパート「よりより荘」をめぐるポートフォリオ">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&family=Space+Grotesk:wght@700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 </head>
 <body>
 <main id="app">
-  <section id="street" aria-label="あかり荘の外観"></section>
+  <section id="street" aria-label="よりより荘の外観"></section>
   <section id="room" aria-live="polite" hidden></section>
 </main>
 
@@ -22,6 +22,10 @@
 <div id="sheet" hidden>
   <button class="backdrop" type="button" data-close aria-label="入居者一覧を閉じる"></button>
   <div class="sheet" id="sheet-body" role="dialog" aria-modal="true" aria-label="入居者一覧（回覧板）"></div>
+</div>
+<div id="letter" hidden>
+  <button class="backdrop" type="button" data-close-letter aria-label="手紙を閉じる"></button>
+  <div class="letter-wrap"><article class="paper letter" id="letter-body" role="dialog" aria-modal="true" aria-labelledby="letter-title"></article></div>
 </div>
 
 <script type="module" src="/src/main.js"></script>

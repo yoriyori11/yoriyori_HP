@@ -1,72 +1,90 @@
 {
   "owner": {
-    "name": "[YOUR NAME]",
-    "tagline": "[YOUR NAME] のポートフォリオ ── 気になるドアを開けてください"
+    "name": "yoriyori"
   },
   "rooms": [
     {
       "no": "201",
       "theme": "lab",
-      "label": "[作品名]",
+      "label": "AI学習支援システム",
       "image": "",
       "card": {
-        "kicker": "作業メモ",
-        "title": "[作品名]",
-        "body": "[作品の説明]",
-        "meta": [{ "label": "使った技術", "value": "[技術スタック]" }],
+        "kicker": "卒業研究",
+        "title": "プログラミング学習支援AIシステム",
+        "body": "卒業研究で作った、Python の学習を支援するシステムです。ブラウザのエディタで書いたコードを提出すると、Gemini API が採点し、フィードバックを返します。初級から点数に応じて問題がレベルアップしていく「チャレンジモード」と、問題を選んで取り組む「練習モード」があり、提出履歴は CSV で保存できます。Docker で起動できます。",
+        "meta": [
+          {
+            "label": "種別",
+            "value": "卒業研究のシステム"
+          },
+          {
+            "label": "使った技術",
+            "value": "Python / Flask / JavaScript / Gemini API / Docker"
+          }
+        ],
         "links": [
-          { "label": "GitHub", "url": "" },
-          { "label": "デモ", "url": "" }
+          {
+            "label": "GitHub",
+            "url": "https://github.com/yoriyori11/programming-learning-system-gemini"
+          }
         ]
       }
     },
-    {
-      "no": "202",
-      "theme": "studio",
-      "label": "[作品名]",
-      "image": "",
-      "card": {
-        "kicker": "制作ノート",
-        "title": "[作品名]",
-        "body": "[制作の背景やこだわり]",
-        "meta": [{ "label": "制作ツール", "value": "[ツール名]" }],
-        "links": []
-      }
-    },
+    { "no": "202", "theme": "vacant" },
     { "no": "203", "theme": "vacant" },
     {
       "no": "101",
       "theme": "profile",
-      "label": "管理人室",
-      "image": "",
+      "label": "Profile",
+      "image": "works/profile.png",
       "card": {
         "kicker": "管理人より",
-        "title": "[YOUR NAME]",
-        "body": "[自己紹介文]",
+        "title": "yoriyori",
+        "body": "大学院で研究をしながら、プログラミングを勉強中です。Python や JavaScript / TypeScript を使って、Web アプリづくりに少しずつ挑戦しています。このアパートの部屋も、これから作品で埋めていく予定です。",
         "meta": [
-          { "label": "好きなもの", "value": "[好きなもの]" },
-          { "label": "できること", "value": "[スキル]" }
+          {
+            "label": "所属",
+            "value": "大学院生"
+          },
+          {
+            "label": "使ったことのある言語",
+            "value": "Python / JavaScript / TypeScript"
+          },
+          {
+            "label": "技術スタック",
+            "value": "Node.js / Next.js / React"
+          },
+          {
+            "label": "好きなもの",
+            "value": "サッカー観戦（アーセナル）、サウナ・温泉、Netflix"
+          }
         ],
-        "links": []
+        "links": [
+          {
+            "label": "GitHub",
+            "url": "https://github.com/yoriyori11"
+          },
+          {
+            "label": "研究室",
+            "url": "https://www.cc.okayama-u.ac.jp/~eng_dist/index.html"
+          }
+        ]
       }
     },
-    {
-      "no": "102",
-      "theme": "gallery",
-      "label": "[作品名]",
-      "image": "",
-      "card": {
-        "kicker": "撮影メモ",
-        "title": "[作品名]",
-        "body": "[撮影場所・日付・ひとこと]",
-        "meta": [],
-        "links": []
-      }
-    },
+    { "no": "102", "theme": "vacant" },
     { "no": "103", "theme": "vacant" }
   ],
   "contact": {
+    "googleForm": {
+      "action": "https://docs.google.com/forms/d/e/1FAIpQLScbSWh1jT7NT8wR2L_ist0T53uBxmcRFSTN50l4McLy8qgGoA/formResponse",
+      "fields": { "name": "entry.205021491", "email": "entry.1441241044", "message": "entry.2064335217" }
+    },
     "formEndpoint": "",
-    "links": [{ "label": "SNS", "url": "" }]
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/yoriyori11"
+      }
+    ]
   }
 }
