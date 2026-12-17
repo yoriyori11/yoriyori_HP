@@ -196,7 +196,6 @@ body.is-reading .nav-btn { display: none; }
 .kairan-row .k-name { font-weight: 700; }
 .kairan-row.is-vacant { color: #a89e8c; background: repeating-linear-gradient(135deg, #0000 0 6px, #e9e0c9 6px 7px); }
 .kairan-row.is-vacant .k-name { font-weight: 400; font-size: 12px; letter-spacing: .3em; }
-.kairan-row.is-vacant .hanko { opacity: .45; }
 .k-no { font-family: 'Space Grotesk', 'Zen Kaku Gothic New', sans-serif; font-weight: 700; }
 .k-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-mark { display: flex; justify-content: center; }

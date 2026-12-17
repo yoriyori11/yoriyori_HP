@@ -61,13 +61,15 @@ function renderKairan() {
   const order = [...rooms].sort((a, b) => a.no.localeCompare(b.no)).concat(post);
   const html = order
     .map((r) => {
-      const seen = visited.has(r.id);
+      // 空室は見るものがないので、確認印の欄を空けておく
+      const vacant = r.theme === 'vacant';
+      const seen = !vacant && visited.has(r.id);
       const cur = r.id === currentId;
-      const cls = 'kairan-row' + (cur ? ' is-current' : '') + (r.theme === 'vacant' ? ' is-vacant' : '');
+      const cls = 'kairan-row' + (cur ? ' is-current' : '') + (vacant ? ' is-vacant' : '');
       const aria = (r.id === 'post' ? r.label : r.plate + ' ' + r.label) + (seen ? '（確認済み）' : '');
       return `<button type="button" class="${cls}" data-go="${r.id}" aria-label="${esc(aria)}"${cur ? ' aria-current="page"' : ''}>
 <span class="k-no">${esc(r.no)}</span><span class="k-name">${esc(r.label)}</span>
-<span class="k-mark"><span class="hanko${seen ? ' is-seen' : ''}">${seen ? '見' : ''}</span></span></button>`;
+<span class="k-mark">${vacant ? '' : `<span class="hanko${seen ? ' is-seen' : ''}">${seen ? '見' : ''}</span>`}</span></button>`;
     })
     .join('');
   document.querySelectorAll('.kairan-rows').forEach((el) => (el.innerHTML = html));
