@@ -112,8 +112,12 @@ function slotHTML(r) {
   const inner = r.image
     ? `<img src="${esc(asset(r.image))}" alt="${esc(r.card?.title || r.label)}">`
     : r.theme === 'lab'
-      ? '[作品の<br>スクリーンショット]'
+      ? '<span class="static" aria-hidden="true"></span>'
       : esc(s.label);
+  if (r.theme === 'profile') {
+    // 天井から紐で吊るした写真。外側が落ちてくる動き、内側が揺れる動きを受け持つ
+    return `<div class="slot-area hang" style="${pos}"><div class="hang-in ${s.cls}">${inner}</div></div>`;
+  }
   return `<div class="slot-area ${s.cls}" style="${pos}">${inner}</div>`;
 }
 

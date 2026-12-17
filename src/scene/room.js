@@ -122,8 +122,6 @@ ${alien(452, 388, 132, 's-sway')}
 </svg>`,
   profile: `<svg aria-hidden="true" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%">
 <g filter="url(#paint2)">
-<rect x="180" y="140" width="140" height="160" fill="#4a3424"></rect>
-<rect x="190" y="152" width="120" height="138" fill="#2a2230"></rect>
 <rect x="720" y="320" width="120" height="92" rx="6" fill="#4a4038"></rect>
 <rect x="732" y="332" width="80" height="66" rx="6" fill="#22343c"></rect>
 <circle cx="826" cy="348" r="4" fill="#222"></circle><circle cx="826" cy="366" r="4" fill="#222"></circle>
@@ -161,5 +159,5 @@ export const slots = {
   lab: { left: 34.8, top: 49, width: 16.4, height: 17.9, label: '作品のスクリーンショット', cls: 'slot-lab' },
   studio: { left: 27, top: 27.2, width: 20, height: 36.8, label: '作品画像', cls: 'slot-studio' },
   gallery: { left: 22.6, top: 39.7, width: 22.8, height: 20.5, label: '写真・映像', cls: 'slot-gallery' },
-  profile: { left: 19, top: 24.3, width: 12, height: 22.1, label: 'プロフィール画像', cls: 'slot-profile' }
+  profile: { left: 15.2, top: 18.24, width: 24.4, height: 44.8, label: 'プロフィール画像', cls: 'slot-profile' }
 };

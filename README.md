@@ -2,6 +2,8 @@
 
 昭和のアパート「よりより荘」を舞台にしたポートフォリオサイトです。ドアを開けると、作品ごとに内装の違う部屋に入れます。
 
+**公開ページ：https://yoriyori11.github.io/yoriyori_HP/**
+
 - 素の HTML / CSS / JavaScript と Vite で作っています（フレームワークなし）
 - GitHub Pages で公開する設定が入っています
 
