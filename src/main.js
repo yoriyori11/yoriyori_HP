@@ -85,7 +85,10 @@ function streetHTML() {
 <span class="leaf"><span class="tag">${esc(r.label)}</span><span class="slot"></span><span class="knob"></span></span></button>`;
     })
     .join('');
-  return `<div class="scene street-scene">
+  return `<div class="sky-ext" aria-hidden="true">${street.skyExt(art)}</div>
+<div class="sky-fixed" aria-hidden="true">${street.skyFixed()}</div>
+<button class="look-up" type="button">▲ 空を見上げる</button>
+<div class="scene street-scene">
 ${street.skyStars(art)}
 <div class="stage">
 <div class="layer l-sky" aria-hidden="true">${street.sky(art)}</div>
@@ -135,6 +138,7 @@ function cardHTML(r) {
     return `<button class="letter-close" type="button" data-close-letter>閉じる</button>
 <span class="stamp" aria-hidden="true">〒</span>
 <p class="kicker">便箋</p><h2 id="letter-title">${esc(data.owner.name)} さんへ</h2>
+<p class="body">${esc(data.owner.name)} さんに手紙を送って、連絡をとることができます。お仕事のご相談や作品の感想など、お気軽にどうぞ。お返事は、書いていただいたメールアドレスへお送りします。</p>
 ${links ? `<ul class="links">${links}</ul>` : ''}
 <form id="contact-form" novalidate>
 <label>お名前<input class="pfield" type="text" name="name" autocomplete="name" required></label>
@@ -180,6 +184,10 @@ function showStreet() {
   opening = false;
   document.title = 'よりより荘 | ' + data.owner.name;
   renderKairan();
+  // 足した空の分だけ下から始めて、これまでどおりアパートが見える位置にする
+  window.scrollTo(0, $('.sky-ext', streetEl).offsetHeight);
+  updateLookUp();
+  updateSkyClip();
 }
 
 function showRoom(r) {
@@ -430,6 +438,72 @@ scene.addEventListener('mouseleave', () => {
   scene.style.setProperty('--mx', 0);
   scene.style.setProperty('--my', 0);
 });
+
+// ---------- パソコン：空を見上げる ----------
+// ホイールでも、ドラッグでも上下に動かせる。右上のボタンで空とアパートを行き来する
+history.scrollRestoration = 'manual';
+const lookUp = $('.look-up', streetEl);
+const skyExtEl = $('.sky-ext', streetEl);
+function updateLookUp() {
+  const up = window.scrollY < skyExtEl.offsetHeight / 2;
+  lookUp.textContent = up ? '▼ アパートへ戻る' : '▲ 空を見上げる';
+  lookUp.dataset.up = up ? '1' : '';
+}
+lookUp.addEventListener('click', () => {
+  window.scrollTo({ top: lookUp.dataset.up ? skyExtEl.offsetHeight : 0, behavior: calm() ? 'auto' : 'smooth' });
+});
+// 月と UFO の1枚から、建物と看板の部分を切り抜いて、建物の後ろを通るように見せる
+// （数字は外観の絵に対する割合：建物は左右 12.5〜83.5%・屋根 15.2%、看板は左右 40.5〜55.5%・上 4.8%）
+const skyFixedEl = $('.sky-fixed', streetEl);
+const stageEl = $('.stage', streetEl);
+let clipRaf = 0;
+function updateSkyClip() {
+  if (streetEl.hidden || !skyFixedEl.offsetHeight) return;
+  const r = stageEl.getBoundingClientRect();
+  const W = window.innerWidth, H = window.innerHeight;
+  const x = (p) => (r.left + r.width * p).toFixed(1), y = (p) => (r.top + r.height * p).toFixed(1);
+  const roof = y(0.152);
+  // 遠くにあるので、見上げた距離の 3 割だけ下へずらす（景色よりゆっくり動く）
+  const lifted = Math.max(0, $('.sky-ext', streetEl).offsetHeight - window.scrollY);
+  skyFixedEl.firstElementChild.style.transform = `translateY(${(lifted * 0.3).toFixed(1)}px)`;
+  skyFixedEl.style.clipPath = `path(evenodd, "M0 0H${W}V${H}H0Z M${x(0.125)} ${roof}H${x(0.835)}V${H}H${x(0.125)}Z M${x(0.405)} ${y(0.048)}H${x(0.555)}V${roof}H${x(0.405)}Z")`;
+}
+const queueSkyClip = () => {
+  cancelAnimationFrame(clipRaf);
+  clipRaf = requestAnimationFrame(updateSkyClip);
+};
+window.addEventListener('scroll', () => {
+  if (streetEl.hidden) return;
+  updateLookUp();
+  queueSkyClip();
+}, { passive: true });
+window.addEventListener('resize', queueSkyClip);
+let skyDrag = null;
+let skyDragged = false;
+streetEl.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'mouse' || e.button !== 0 || !skyExtEl.offsetHeight || e.target.closest('.look-up, .kairan')) return;
+  skyDrag = { y: e.clientY, top: window.scrollY };
+  skyDragged = false;
+});
+window.addEventListener('pointermove', (e) => {
+  if (!skyDrag) return;
+  const dy = e.clientY - skyDrag.y;
+  if (!skyDragged && Math.abs(dy) < 6) return;
+  skyDragged = true;
+  document.body.classList.add('is-panning');
+  window.scrollTo(0, skyDrag.top - dy);
+});
+window.addEventListener('pointerup', () => {
+  skyDrag = null;
+  document.body.classList.remove('is-panning');
+});
+// ドラッグして離したときは、ドアや郵便受けを開かない
+streetEl.addEventListener('click', (e) => {
+  if (!skyDragged) return;
+  skyDragged = false;
+  e.stopPropagation();
+  e.preventDefault();
+}, true);
 
 window.addEventListener('hashchange', route);
 route();

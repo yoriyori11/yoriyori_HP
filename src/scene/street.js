@@ -23,6 +23,7 @@ export const skyStars = (art) => `<svg class="skystars" aria-hidden="true" viewB
 <defs>
 <linearGradient id="tallSkyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#040a1c"></stop><stop offset=".4" stop-color="#0c1a3d"></stop><stop offset=".62" stop-color="#132a57"></stop><stop offset=".82" stop-color="#365989"></stop><stop offset="1" stop-color="#7d7a9c"></stop></linearGradient>
 <radialGradient id="tallHalo"><stop offset="0" stop-color="#f7f0d8" stop-opacity=".45"></stop><stop offset=".4" stop-color="#cfd9f0" stop-opacity=".15"></stop><stop offset="1" stop-color="#cfd9f0" stop-opacity="0"></stop></radialGradient>
+<linearGradient id="shootG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"></stop><stop offset="1" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient>
 <linearGradient id="tallCloudG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3d2ef"></stop><stop offset=".35" stop-color="#5873a6"></stop><stop offset="1" stop-color="#1a2b52"></stop></linearGradient>
 </defs>
 <rect width="1000" height="1600" fill="url(#tallSkyG)"></rect>
@@ -31,6 +32,12 @@ export const skyStars = (art) => `<svg class="skystars" aria-hidden="true" viewB
 <g transform="translate(1000 330) scale(-1 1)"><path d="${art.st2}" stroke="#ffffff" stroke-width="1.6" opacity=".45"></path><path d="${art.st1}" stroke="#fffbe8" stroke-width="2.6" opacity=".8"></path></g>
 <g transform="translate(0 660)"><path d="${art.st2}" stroke="#ffffff" stroke-width="1.4" opacity=".3"></path><path d="${art.st1}" stroke="#fffbe8" stroke-width="2.2" opacity=".55"></path></g>
 </g>
+<g aria-hidden="true"><circle class="tw" cx="40" cy="859" r="2.2" fill="#fffbe8" style="animation-delay: -0.8s; animation-duration: 4.3s"></circle><circle class="tw" cx="530" cy="326" r="3.3" fill="#fffbe8" style="animation-delay: -3.0s; animation-duration: 3.8s"></circle><circle class="tw" cx="670" cy="602" r="3.4" fill="#fffbe8" style="animation-delay: -1.0s; animation-duration: 3.4s"></circle><circle class="tw" cx="691" cy="658" r="1.7" fill="#fffbe8" style="animation-delay: -2.7s; animation-duration: 3.6s"></circle><circle class="tw" cx="889" cy="757" r="1.9" fill="#fffbe8" style="animation-delay: -2.1s; animation-duration: 4.8s"></circle><circle class="tw" cx="673" cy="609" r="2.9" fill="#fffbe8" style="animation-delay: -3.6s; animation-duration: 4.8s"></circle><circle class="tw" cx="382" cy="332" r="3.4" fill="#fffbe8" style="animation-delay: -1.3s; animation-duration: 2.8s"></circle><circle class="tw" cx="314" cy="416" r="2.2" fill="#fffbe8" style="animation-delay: -3.7s; animation-duration: 3.8s"></circle><circle class="tw" cx="711" cy="820" r="1.7" fill="#fffbe8" style="animation-delay: -1.1s; animation-duration: 3.9s"></circle><circle class="tw" cx="508" cy="409" r="2.0" fill="#fffbe8" style="animation-delay: -3.6s; animation-duration: 2.5s"></circle><circle class="tw" cx="376" cy="340" r="3.1" fill="#fffbe8" style="animation-delay: -3.7s; animation-duration: 3.7s"></circle><circle class="tw" cx="192" cy="395" r="2.2" fill="#fffbe8" style="animation-delay: -1.5s; animation-duration: 3.5s"></circle><circle class="tw" cx="346" cy="508" r="3.0" fill="#fffbe8" style="animation-delay: -0.9s; animation-duration: 4.8s"></circle><circle class="tw" cx="461" cy="807" r="3.0" fill="#fffbe8" style="animation-delay: -2.5s; animation-duration: 3.7s"></circle><circle class="tw" cx="505" cy="650" r="3.7" fill="#fffbe8" style="animation-delay: -1.6s; animation-duration: 4.2s"></circle><circle class="tw" cx="271" cy="558" r="2.4" fill="#fffbe8" style="animation-delay: -1.3s; animation-duration: 3.4s"></circle><circle class="tw" cx="771" cy="820" r="1.8" fill="#fffbe8" style="animation-delay: -3.3s; animation-duration: 2.6s"></circle><circle class="tw" cx="414" cy="168" r="1.8" fill="#fffbe8" style="animation-delay: -4.0s; animation-duration: 3.0s"></circle><circle class="tw" cx="622" cy="160" r="2.6" fill="#fffbe8" style="animation-delay: -2.4s; animation-duration: 2.8s"></circle><circle class="tw" cx="888" cy="826" r="3.6" fill="#fffbe8" style="animation-delay: -3.5s; animation-duration: 4.8s"></circle><circle class="tw" cx="740" cy="278" r="1.6" fill="#fffbe8" style="animation-delay: -1.0s; animation-duration: 2.6s"></circle><circle class="tw" cx="41" cy="585" r="2.1" fill="#fffbe8" style="animation-delay: -3.0s; animation-duration: 3.7s"></circle><circle class="tw" cx="673" cy="244" r="3.5" fill="#fffbe8" style="animation-delay: -0.9s; animation-duration: 3.4s"></circle><circle class="tw" cx="863" cy="137" r="2.7" fill="#fffbe8" style="animation-delay: -0.0s; animation-duration: 4.8s"></circle><circle class="tw" cx="626" cy="860" r="1.6" fill="#fffbe8" style="animation-delay: -3.6s; animation-duration: 2.9s"></circle><circle class="tw" cx="931" cy="539" r="3.1" fill="#fffbe8" style="animation-delay: -1.1s; animation-duration: 3.0s"></circle></g>
+<g class="orion" aria-hidden="true">
+<path d="M110 150L340 193M110 150L193 311M340 193L257 277M193 311L225 294M225 294L257 277M193 311L145 443M257 277L322 426" stroke="#cfd9f0" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" opacity=".55" fill="none"></path>
+<circle class="tw" cx="110" cy="150" r="5.5" fill="#ffb08a" style="animation-delay: -0.4s"></circle><circle cx="110" cy="150" r="16.5" fill="#ffb08a" opacity=".18"></circle><circle class="tw" cx="340" cy="193" r="4" fill="#e8eeff" style="animation-delay: -1.6s"></circle><circle cx="340" cy="193" r="12" fill="#e8eeff" opacity=".18"></circle><circle class="tw" cx="193" cy="311" r="4" fill="#f2f5ff" style="animation-delay: -2.2s"></circle><circle cx="193" cy="311" r="12" fill="#f2f5ff" opacity=".18"></circle><circle class="tw" cx="225" cy="294" r="4.4" fill="#f2f5ff" style="animation-delay: -0.9s"></circle><circle cx="225" cy="294" r="13.200000000000001" fill="#f2f5ff" opacity=".18"></circle><circle class="tw" cx="257" cy="277" r="3.8" fill="#f2f5ff" style="animation-delay: -3.1s"></circle><circle cx="257" cy="277" r="11.399999999999999" fill="#f2f5ff" opacity=".18"></circle><circle class="tw" cx="145" cy="443" r="3.8" fill="#e8eeff" style="animation-delay: -1.2s"></circle><circle cx="145" cy="443" r="11.399999999999999" fill="#e8eeff" opacity=".18"></circle><circle class="tw" cx="322" cy="426" r="5.5" fill="#cfe0ff" style="animation-delay: -2.7s"></circle><circle cx="322" cy="426" r="16.5" fill="#cfe0ff" opacity=".18"></circle>
+</g>
+<g class="shoot" style="animation-duration: 9s; animation-delay: 1.5s"><line x1="760" y1="120" x2="910" y2="30" stroke="url(#shootG)" stroke-width="3" stroke-linecap="round"></line><circle cx="760" cy="120" r="3.2" fill="#ffffff"></circle></g><g class="shoot" style="animation-duration: 13s; animation-delay: 6s"><line x1="560" y1="420" x2="710" y2="330" stroke="url(#shootG)" stroke-width="3" stroke-linecap="round"></line><circle cx="560" cy="420" r="3.2" fill="#ffffff"></circle></g><g class="shoot" style="animation-duration: 17s; animation-delay: 11s"><line x1="900" y1="700" x2="1050" y2="610" stroke="url(#shootG)" stroke-width="3" stroke-linecap="round"></line><circle cx="900" cy="700" r="3.2" fill="#ffffff"></circle></g>
 <circle cx="720" cy="330" r="190" fill="url(#tallHalo)"></circle>
 <circle cx="720" cy="330" r="40" fill="#f8f1da"></circle>
 <g transform="translate(0 600)">
@@ -56,18 +63,9 @@ export const sky = (art) => `<svg viewBox="0 0 1000 625" preserveAspectRatio="xM
 <rect width="1000" height="625" fill="url(#skyG)"></rect>
 <path d="${art.st2}" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".5"></path>
 <path d="${art.st1}" stroke="#fffbe8" stroke-width="2.2" stroke-linecap="round" opacity=".95"></path>
-<circle cx="790" cy="95" r="150" fill="url(#halo)"></circle>
-<circle cx="790" cy="95" r="30" fill="#f8f1da"></circle>
 <path d="${art.cl1}" fill="url(#cloudG)" opacity=".92"></path>
 <path d="${art.cl2}" fill="url(#cloudG)" opacity=".85"></path>
 <path d="${art.cl3}" fill="url(#cloudG)" opacity=".7"></path>
-<g class="ufo"><g transform="translate(-120 48) scale(1)">
-<polygon class="beam" points="-12,8 12,8 34,50 -34,50" fill="#d4ff9a" opacity=".3"></polygon>
-<ellipse cx="0" cy="-4" rx="15" ry="12" fill="#cfe8ff" opacity=".85"></ellipse>
-<ellipse cx="0" cy="3" rx="38" ry="9" fill="#9aa7c0"></ellipse>
-<ellipse cx="0" cy="1" rx="38" ry="3" fill="#dfe6f2" opacity=".6"></ellipse>
-<g class="blink"><circle cx="-24" cy="5" r="2.4" fill="#ff7a6a"></circle><circle cx="0" cy="7" r="2.4" fill="#ffe27a"></circle><circle cx="24" cy="5" r="2.4" fill="#8ff7ff"></circle></g>
-</g></g>
 </svg>`;
 export const city = (art) => `<svg viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" style="width: 100%; height: 100%; display: block">
 <defs><linearGradient id="hazeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2a07a" stop-opacity="0"></stop><stop offset="1" stop-color="#e2a07a" stop-opacity=".35"></stop></linearGradient></defs>
@@ -199,4 +197,62 @@ export const foreground = (art) => `<svg viewBox="-50 0 1100 625" preserveAspect
 <g class="ff" style="animation-delay: -4s"><circle cx="980" cy="540" r="7" opacity=".3" filter="url(#soft)"></circle><circle cx="980" cy="540" r="1.8"></circle></g>
 <g class="ff" style="animation-delay: -0.7s"><circle cx="60" cy="585" r="7" opacity=".3" filter="url(#soft)"></circle><circle cx="60" cy="585" r="1.8"></circle></g>
 </g>
+</svg>`;
+
+// ---------- パソコンで見上げる空（外観の上に足す） ----------
+// 決まった並びの乱数（読み込むたびに星の位置が変わらないように）
+const seeded = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const twinkles = (n, w, h, seed) => {
+  const r = seeded(seed);
+  let out = "";
+  for (let i = 0; i < n; i++) {
+    const x = Math.round(30 + r() * (w - 60)), y = Math.round(20 + r() * (h - 40));
+    out += `<circle class="tw" cx="${x}" cy="${y}" r="${(1.6 + r() * 2.2).toFixed(1)}" fill="#fffbe8" style="animation-delay: -${(r() * 4).toFixed(1)}s; animation-duration: ${(2.4 + r() * 2.6).toFixed(1)}s"></circle>`;
+  }
+  return out;
+};
+// 星座。stars は [x, y, 半径, 色]（x, y は 0〜1）、lines は結ぶ星の番号の組
+const constellation = (stars, lines, ox, oy, size) => {
+  const p = ([x, y]) => [Math.round(ox + x * size), Math.round(oy + y * size)];
+  const d = lines.map(([a, b]) => { const [x1, y1] = p(stars[a]), [x2, y2] = p(stars[b]); return `M${x1} ${y1}L${x2} ${y2}`; }).join("");
+  const dots = stars.map((st, i) => { const [x, y] = p(st); return `<circle class="tw" cx="${x}" cy="${y}" r="${st[2]}" fill="${st[3]}" style="animation-delay: -${(i * 0.7) % 3.2}s"></circle><circle cx="${x}" cy="${y}" r="${st[2] * 3}" fill="${st[3]}" opacity=".18"></circle>`; }).join("");
+  return `<g><path d="${d}" stroke="#cfd9f0" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" opacity=".55" fill="none"></path>${dots}</g>`;
+};
+const W = "#f2f5ff";
+const ORION = [[[0, 0, 5.5, "#ffb08a"], [1, .19, 4, W], [.36, .7, 4, W], [.5, .62, 4.4, W], [.64, .55, 3.8, W], [.15, 1.27, 3.8, W], [.92, 1.2, 5.5, "#cfe0ff"]],
+  [[0, 1], [0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6]]];
+const DIPPER = [[[0, .1, 3.8, W], [.17, 0, 4, W], [.3, .05, 4, W], [.43, .15, 3.4, W], [.47, .4, 4, W], [.75, .45, 4.2, W], [.73, .18, 4.6, "#ffe2b0"]],
+  [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]]];
+const shootingStar = (x, y, dur, delay) => `<g class="shoot" style="animation-duration: ${dur}s; animation-delay: ${delay}s"><line x1="${x}" y1="${y}" x2="${x + 150}" y2="${y - 90}" stroke="url(#extShootG)" stroke-width="3" stroke-linecap="round"></line><circle cx="${x}" cy="${y}" r="3.2" fill="#ffffff"></circle></g>`;
+export const skyExt = (art) => `<svg aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<defs>
+<linearGradient id="extSkyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02050f"></stop><stop offset=".55" stop-color="#040a1c"></stop><stop offset="1" stop-color="#060e24"></stop></linearGradient>
+<linearGradient id="extShootG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"></stop><stop offset="1" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#extSkyG)"></rect>
+<g stroke-linecap="round">
+<path d="${art.st2}" stroke="#ffffff" stroke-width="1.4" opacity=".5"></path><path d="${art.st1}" stroke="#fffbe8" stroke-width="2.4" opacity=".9"></path>
+<g transform="translate(1600 300) scale(-1 1)"><path d="${art.st2}" stroke="#ffffff" stroke-width="1.4" opacity=".45"></path><path d="${art.st1}" stroke="#fffbe8" stroke-width="2.4" opacity=".8"></path></g>
+<g transform="translate(300 560)"><path d="${art.st2}" stroke="#ffffff" stroke-width="1.4" opacity=".35"></path><path d="${art.st1}" stroke="#fffbe8" stroke-width="2.2" opacity=".6"></path></g>
+</g>
+${twinkles(40, 1600, 880, 11)}
+${constellation(...ORION, 220, 160, 260)}
+${constellation(...DIPPER, 1020, 190, 360)}
+${shootingStar(1300, 140, 10, 1)}${shootingStar(900, 420, 14, 5)}${shootingStar(1500, 620, 18, 9)}
+</svg>`;
+
+// パソコン：月と UFO は画面に固定して、空を見上げても同じ場所に見えるようにする
+export const skyFixed = () => `<svg aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<defs><radialGradient id="fixedHalo"><stop offset="0" stop-color="#f7f0d8" stop-opacity=".45"></stop><stop offset=".4" stop-color="#cfd9f0" stop-opacity=".15"></stop><stop offset="1" stop-color="#cfd9f0" stop-opacity="0"></stop></radialGradient></defs>
+<circle class="halo-breathe" cx="1460" cy="158" r="150" fill="url(#fixedHalo)"></circle>
+<circle cx="1460" cy="158" r="36" fill="#f8f1da"></circle>
+<g fill="#d9cfb2" opacity=".55"><circle cx="1448" cy="149" r="7"></circle><circle cx="1471" cy="167" r="5"></circle><circle cx="1466" cy="145" r="3"></circle><circle cx="1452" cy="170" r="3.5"></circle></g>
+<circle cx="1460" cy="158" r="36" fill="none" stroke="#fffbe8" stroke-width="2" opacity=".5"></circle>
+<g transform="scale(1.6)"><g class="ufo"><g transform="translate(-120 120) scale(.85)"><g class="bob">
+<polygon class="beam" points="-12,8 12,8 34,50 -34,50" fill="#d4ff9a" opacity=".3"></polygon>
+<ellipse cx="0" cy="-4" rx="15" ry="12" fill="#cfe8ff" opacity=".85"></ellipse>
+<ellipse cx="0" cy="3" rx="38" ry="9" fill="#9aa7c0"></ellipse>
+<ellipse cx="0" cy="1" rx="38" ry="3" fill="#dfe6f2" opacity=".6"></ellipse>
+<g class="blink"><circle cx="-24" cy="5" r="2.4" fill="#ff7a6a"></circle><circle cx="0" cy="7" r="2.4" fill="#ffe27a"></circle><circle cx="24" cy="5" r="2.4" fill="#8ff7ff"></circle></g>
+</g></g></g></g>
 </svg>`;

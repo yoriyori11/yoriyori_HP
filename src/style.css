@@ -9,6 +9,23 @@ button { font: inherit; }
 /* ============ 場面（画面いっぱいの絵） ============ */
 .scene { position: relative; width: 100%; height: 100vh; height: 100svh; min-height: 480px; overflow: hidden; }
 .street-scene { background: linear-gradient(#02050f, #07102a); }
+/* パソコン：外観の上に足す空と、見上げるボタン */
+.sky-ext { position: relative; height: 90vh; height: 90svh; overflow: hidden; background: #02050f; }
+.look-up { all: unset; position: fixed; top: 16px; right: 16px; z-index: 20; cursor: pointer; padding: 8px 16px; border-radius: 999px; border: 1px solid #4a4640; background: #070b18b3; color: #e8e4d8; font-size: 14px; font-weight: 700; letter-spacing: .06em; }
+.look-up:hover { color: #fff; border-color: #8a8478; }
+.look-up:focus-visible { outline: 3px solid #ffe08a; outline-offset: 3px; }
+#street { cursor: grab; }
+/* 月と UFO：画面に固定。押す操作はじゃましない */
+.sky-fixed { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+.halo-breathe { transform-box: fill-box; transform-origin: center; animation: breathe 6s ease-in-out infinite alternate; }
+@keyframes breathe { from { opacity: .75; transform: scale(.94); } to { opacity: 1; transform: scale(1.04); } }
+.bob { animation: bob 2.6s ease-in-out infinite alternate; }
+@keyframes bob { to { transform: translateY(-5px); } }
+/* 絵（16:10）が画面より縦に長いときに上で切れないよう、上へのはみ出しは足した空の中に見せる。
+   下と左右のはみ出しは、外観全体（#street）で切り落とす */
+#street { overflow: hidden; }
+.street-scene { overflow: visible; }
+body.is-panning, body.is-panning #street { cursor: grabbing; user-select: none; -webkit-user-select: none; }
 .room-scene { background: #1a1410; }
 .scene svg { overflow: hidden; }
 .fill-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -29,7 +46,7 @@ button { font: inherit; }
 .l-bld { inset: 0; transform: translate(calc(var(--mx, 0) * -16px), calc(var(--my, 0) * -9.6px)); }
 .l-fg { left: -5%; width: 110%; top: 0; height: 100%; pointer-events: none; transform: translate(calc(var(--mx, 0) * -32px), calc(var(--my, 0) * -19.2px)); }
 
-.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, #0000 55%, #040713b3); }
+.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 110% 100% at 50% 0%, #0000 60%, #040713b3); }
 .subline { position: absolute; left: 24px; top: 20px; right: 24px; width: fit-content; margin: 0; padding: 8px 14px; border-radius: 999px; background: #070b18b3; font-size: 14px; color: #d9d4c6; }
 
 /* 看板 */
@@ -89,6 +106,11 @@ button { font: inherit; }
 .car.back { animation-name: driveb; }
 @keyframes driveb { to { transform: translateX(-1340px); } }
 .ufo { animation: ufo 26s ease-in-out infinite; }
+/* スマホの空：またたく星と流れ星 */
+.tw { animation: tw 3.2s ease-in-out infinite alternate; }
+@keyframes tw { from { opacity: .25; } to { opacity: 1; } }
+.shoot { opacity: 0; animation: shoot 11s linear infinite; }
+@keyframes shoot { 0% { opacity: 0; transform: translate(0, 0); } 1% { opacity: 1; } 7% { opacity: 0; transform: translate(-420px, 252px); } 100% { opacity: 0; transform: translate(-420px, 252px); } }
 @keyframes ufo { 0% { transform: translate(0, 0); } 12%, 20% { transform: translate(470px, 12px); } 34%, 100% { transform: translate(1300px, -30px); } }
 .beam { opacity: 0; animation: beam 26s ease-in-out infinite; }
 @keyframes beam { 0%, 12.5% { opacity: 0; } 14%, 18.5% { opacity: .35; } 20%, 100% { opacity: 0; } }
@@ -244,6 +266,11 @@ body.is-reading .nav-btn { display: none; }
   .l-sky { display: none; }
   .skystars { display: block; }
   .skyboard { display: flex; }
+  /* スマホの縦画面は縦長の空があるので、足す空とボタンは使わない */
+  .sky-ext, .look-up, .sky-fixed { display: none; }
+  #street { overflow: visible; }
+  .street-scene { overflow: hidden; }
+  #street { cursor: auto; }
   /* 外観では空に回覧板が出ているので、ボタンは隠す */
   body.on-street:not(.sky-closed) .nav-btn { display: none; }
   body.sky-closed .skyboard { display: none; }
@@ -266,6 +293,6 @@ body.is-reading .nav-btn { display: none; }
 /* 動きを減らす設定 */
 @media (prefers-reduced-motion: reduce) {
   .leaf, .layer, .nav-btn { transition: none; }
-  .flick, .neon, .ff, .s-type, .s-sway, .s-arm, .s-head, .s-tail, .s-walk, .s-hop, .car, .ufo, .beam, .blink, .tip, .post, .poke, .hum, .enter, .sheet, .letter, .static, .static::after, .hang, .hang-in { animation: none; }
+  .flick, .neon, .ff, .s-type, .s-sway, .s-arm, .s-head, .s-tail, .s-walk, .s-hop, .car, .ufo, .beam, .blink, .tip, .post, .poke, .hum, .enter, .sheet, .letter, .static, .static::after, .hang, .hang-in, .tw, .shoot, .halo-breathe, .bob { animation: none; }
   .swipe-hint { animation: hint 3.5s steps(1) 1s both; }
 }
