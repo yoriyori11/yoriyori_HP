@@ -29,7 +29,7 @@ const rooms = data.rooms
     label: r.theme === 'vacant' ? '空室' : r.label || r.card?.title || '',
     plate: r.no + '号室'
   }));
-const post = { ...LOOK.mail, id: 'post', no: '〒', theme: 'mail', label: '郵便受け', plate: '郵便受け' };
+const post = { ...LOOK.mail, id: 'post', no: '〒', theme: 'mail', label: '郵便受け（お問い合わせ）', plate: '郵便受け' };
 const all = [...rooms, post];
 const byId = Object.fromEntries(all.map((r) => [r.id, r]));
 
@@ -44,13 +44,13 @@ let currentId = null;
 let opening = false;
 
 // ---------- 回覧板 ----------
-function kairanHTML(withClose) {
+function kairanHTML(closeAttr) {
   return `<div class="kairan">
 <span class="clip" aria-hidden="true"></span><span class="clip-pin" aria-hidden="true"></span>
-${withClose ? '<button class="kairan-close" type="button" data-close>閉じる</button>' : ''}
+<button class="kairan-close" type="button" ${closeAttr}>閉じる</button>
 <div class="kairan-paper">
 <div class="kairan-head"><div><p class="kairan-kicker">回覧</p><h2>よりより荘 入居者のお知らせ</h2></div><span class="kairan-stamp" aria-hidden="true">回覧</span></div>
-<p class="kairan-lead">${esc(data.owner.name)} のポートフォリオです。気になる部屋をたずねてください。</p>
+<p class="kairan-lead">入居中の作品をご案内します。気になる部屋をたずねてください。</p>
 <div class="kairan-table"><div class="kairan-row kairan-th" aria-hidden="true"><span>部屋</span><span>入居者</span><span>確認印</span></div><div class="kairan-rows"></div></div>
 <p class="kairan-foot">読んだら次の部屋へまわしてください</p>
 </div>
@@ -58,12 +58,13 @@ ${withClose ? '<button class="kairan-close" type="button" data-close>閉じる</
 }
 
 function renderKairan() {
-  const html = all
+  const order = [...rooms].sort((a, b) => a.no.localeCompare(b.no)).concat(post);
+  const html = order
     .map((r) => {
       const seen = visited.has(r.id);
       const cur = r.id === currentId;
       const cls = 'kairan-row' + (cur ? ' is-current' : '') + (r.theme === 'vacant' ? ' is-vacant' : '');
-      const aria = r.plate + ' ' + r.label + (seen ? '（確認済み）' : '');
+      const aria = (r.id === 'post' ? r.label : r.plate + ' ' + r.label) + (seen ? '（確認済み）' : '');
       return `<button type="button" class="${cls}" data-go="${r.id}" aria-label="${esc(aria)}"${cur ? ' aria-current="page"' : ''}>
 <span class="k-no">${esc(r.no)}</span><span class="k-name">${esc(r.label)}</span>
 <span class="k-mark"><span class="hanko${seen ? ' is-seen' : ''}">${seen ? '見' : ''}</span></span></button>`;
@@ -100,7 +101,7 @@ ${street.railing(art)}
 </div>
 <div class="vignette" aria-hidden="true"></div>
 ${data.owner.tagline ? `<p class="subline">${esc(data.owner.tagline)}</p>` : ''}
-<nav class="skyboard" aria-label="入居者一覧（回覧板）">${kairanHTML(false)}</nav>
+<nav class="skyboard" aria-label="入居者一覧（回覧板）">${kairanHTML('data-close-sky')}</nav>
 </div>`;
 }
 
@@ -324,7 +325,7 @@ async function sendLetter(e) {
 
 // ---------- はじめに ----------
 streetEl.innerHTML = streetHTML();
-$('#sheet-body').innerHTML = kairanHTML(true);
+$('#sheet-body').innerHTML = kairanHTML('data-close');
 
 document.addEventListener('click', (e) => {
   const open = e.target.closest('[data-open]');
@@ -337,6 +338,10 @@ document.addEventListener('click', (e) => {
   }
   if (e.target.closest('[data-close]')) closeSheet();
   if (e.target.closest('[data-close-letter]')) closeLetter();
+  if (e.target.closest('[data-close-sky]')) {
+    document.body.classList.add('sky-closed');
+    navBtn.focus();
+  }
 });
 // 回覧板ボタンは指やマウスで好きな場所へ動かせる。動かした場所は覚えておく
 let navDrag = null;
@@ -377,6 +382,13 @@ navBtn.addEventListener('click', () => {
   // 動かしたあとの指を離した動きでは開かない
   if (navMoved) {
     navMoved = false;
+    return;
+  }
+  // 外観で空の回覧板を閉じているときは、空にもう一度広げる
+  const sky = $('.skyboard', streetEl);
+  if (!streetEl.hidden && document.body.classList.contains('sky-closed') && sky && getComputedStyle(sky).position === 'absolute' && window.matchMedia('(max-aspect-ratio: 4/5)').matches) {
+    document.body.classList.remove('sky-closed');
+    $('.kairan-close', sky).focus();
     return;
   }
   sheetWrap.hidden ? openSheet() : closeSheet();
