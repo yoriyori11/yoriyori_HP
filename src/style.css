@@ -200,8 +200,17 @@ body.is-reading .nav-btn { display: none; }
 .kairan-foot { margin: 0; font-size: 11px; text-align: right; color: #7a5636; }
 
 /* 画面下のボタンと、下から出る回覧板 */
-.nav-btn { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 999px; background: #2a1f16; border: 2px solid #6b4a30; color: #f1e6cc; font-size: 15px; font-weight: 700; letter-spacing: .1em; box-shadow: 0 8px 24px #000c, 0 0 18px #ffcf7a33; }
-.nav-btn:focus-visible { outline: 3px solid #ffe08a; outline-offset: 3px; }
+/* 画面下の小さな回覧板（押すと大きな回覧板が下から出る） */
+.nav-btn { all: unset; box-sizing: border-box; position: fixed; left: 50%; bottom: 14px; z-index: 30; cursor: pointer; width: 132px; padding: 16px 9px 9px; background: #b98a58; border: 2px solid #8a6038; border-radius: 9px; box-shadow: 0 10px 24px #000c, inset 0 0 0 2px #d4a978; transform: translateX(-50%) rotate(-3deg); transition: transform .25s ease-out; }
+.nav-btn:hover, .nav-btn[aria-expanded="true"] { transform: translateX(-50%) translateY(-6px) rotate(0deg); }
+.nav-btn:focus-visible { outline: 3px solid #ffe08a; outline-offset: 4px; }
+.nb-clip { position: absolute; top: -9px; left: 50%; width: 58px; height: 22px; margin-left: -29px; border-radius: 6px 6px 10px 10px; background: linear-gradient(#eef1f3, #9aa1a8); box-shadow: 0 2px 4px #0007; }
+.nb-clip::after { content: ""; position: absolute; top: 3px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #6d747b; }
+.nb-paper { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px 9px; background: #f6f1e3; box-shadow: 0 1px 3px #0005; color: #2a2620; text-align: left; }
+.nb-kicker { font-size: 10px; letter-spacing: .2em; color: #7a5636; }
+.nb-title { font-size: 14px; font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
+.nb-lines { height: 10px; margin-top: 3px; background: repeating-linear-gradient(#0000 0 4px, #c9b98f 4px 5px); }
+.nb-stamp { position: absolute; right: 12px; top: 22px; width: 24px; height: 24px; border: 2px solid #c8352a; border-radius: 50%; color: #c8352a; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; transform: rotate(-12deg); opacity: .85; }
 .backdrop { all: unset; position: fixed; inset: 0; z-index: 40; background: #04060dcc; cursor: pointer; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; justify-content: center; padding: 30px 14px 16px; pointer-events: none; animation: up .35s ease-out; }
 .sheet .kairan-paper { max-height: calc(80vh - 90px); }
@@ -220,6 +229,6 @@ body.is-reading .nav-btn { display: none; }
 
 /* 動きを減らす設定 */
 @media (prefers-reduced-motion: reduce) {
-  .leaf, .layer { transition: none; }
+  .leaf, .layer, .nav-btn { transition: none; }
   .flick, .neon, .ff, .s-type, .s-sway, .s-arm, .s-head, .s-tail, .s-walk, .s-hop, .car, .ufo, .beam, .blink, .tip, .post, .poke, .hum, .enter, .sheet, .letter, .static, .static::after, .hang, .hang-in { animation: none; }
 }
