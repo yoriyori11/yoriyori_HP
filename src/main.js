@@ -100,7 +100,6 @@ ${street.railing(art)}
 </div>
 <div class="vignette" aria-hidden="true"></div>
 ${data.owner.tagline ? `<p class="subline">${esc(data.owner.tagline)}</p>` : ''}
-<nav class="skyboard" aria-label="入居者案内（回覧板）">${kairanHTML(false)}</nav>
 </div>`;
 }
 
@@ -156,7 +155,8 @@ function roomHTML(r) {
   return `<div class="enter">
 <div class="scene room-scene">
 <div class="room-bar"><a class="back" href="#/">← 廊下へ戻る</a><p class="room-plate">よりより荘　${esc(r.plate)}</p></div>
-<div class="stage-cover">${roomBase(r)}${themeArt[r.theme]}${slotHTML(r)}${roomLight(r)}</div>
+<div class="pan"><div class="stage-cover">${roomBase(r)}${themeArt[r.theme]}${slotHTML(r)}${roomLight(r)}</div></div>
+<p class="swipe-hint" aria-hidden="true">← スワイプで見渡せます →</p>
 </div>
 <article class="paper">${cardHTML(r)}</article>
 </div>`;
@@ -189,6 +189,9 @@ function showRoom(r) {
   window.scrollTo(0, 0);
   $('.back', roomEl).focus({ preventScroll: true });
   renderKairan();
+  const pan = $('.pan', roomEl);
+  // スワイプできる画面（スマホの縦画面）のときだけ、絵の真ん中から見せる
+  if (getComputedStyle(pan).overflowX === 'auto') pan.scrollLeft = (pan.scrollWidth - pan.clientWidth) / 2;
 }
 
 function route() {
@@ -325,7 +328,51 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-close]')) closeSheet();
   if (e.target.closest('[data-close-letter]')) closeLetter();
 });
-navBtn.addEventListener('click', () => (sheetWrap.hidden ? openSheet() : closeSheet()));
+// 回覧板ボタンは指やマウスで好きな場所へ動かせる。動かした場所は覚えておく
+let navDrag = null;
+let navMoved = false;
+function placeNav(left, top) {
+  const w = navBtn.offsetWidth, h = navBtn.offsetHeight;
+  left = Math.min(Math.max(4, left), window.innerWidth - w - 4);
+  top = Math.min(Math.max(4, top), window.innerHeight - h - 4);
+  Object.assign(navBtn.style, { left: left + 'px', top: top + 'px', right: 'auto', bottom: 'auto' });
+  navBtn.classList.add('is-placed');
+  return { x: left / window.innerWidth, y: top / window.innerHeight };
+}
+function restoreNav() {
+  const saved = JSON.parse(localStorage.getItem('yoriyori-nav') || 'null');
+  if (saved) placeNav(saved.x * window.innerWidth, saved.y * window.innerHeight);
+}
+navBtn.addEventListener('pointerdown', (e) => {
+  const r = navBtn.getBoundingClientRect();
+  navDrag = { x: e.clientX, y: e.clientY, left: r.left, top: r.top };
+  navMoved = false;
+  navBtn.setPointerCapture(e.pointerId);
+});
+navBtn.addEventListener('pointermove', (e) => {
+  if (!navDrag) return;
+  const dx = e.clientX - navDrag.x, dy = e.clientY - navDrag.y;
+  if (!navMoved && Math.hypot(dx, dy) < 6) return;
+  navMoved = true;
+  navBtn.classList.add('is-dragging');
+  localStorage.setItem('yoriyori-nav', JSON.stringify(placeNav(navDrag.left + dx, navDrag.top + dy)));
+});
+const endDrag = () => {
+  navDrag = null;
+  navBtn.classList.remove('is-dragging');
+};
+navBtn.addEventListener('pointerup', endDrag);
+navBtn.addEventListener('pointercancel', endDrag);
+navBtn.addEventListener('click', () => {
+  // 動かしたあとの指を離した動きでは開かない
+  if (navMoved) {
+    navMoved = false;
+    return;
+  }
+  sheetWrap.hidden ? openSheet() : closeSheet();
+});
+window.addEventListener('resize', restoreNav);
+restoreNav();
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeSheet();
