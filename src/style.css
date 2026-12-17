@@ -225,7 +225,10 @@ body.is-reading .nav-btn { display: none; }
 /* スマホ縦画面：アパートを下に置き、上は星空をそのまま広げる */
 .skystars { display: none; }
 @media (max-aspect-ratio: 4/5) {
-  .stage { top: auto; bottom: 0; width: 100%; transform: translateX(-50%); }
+  /* 絵を画面の 1.25 倍に広げ、建物の左の壁から右の郵便受けまでが入るように切る */
+  .stage { top: auto; bottom: 0; width: 125%; transform: translateX(-50.8%); }
+  /* 絵の中の空はやめて、後ろに敷いた縦長の空を見せる */
+  .l-sky { display: none; }
   .skystars { display: block; }
   .subline { display: none; }
   /* 回覧板ボタンは最初は右上に置く */

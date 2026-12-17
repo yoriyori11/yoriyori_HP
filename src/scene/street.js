@@ -18,9 +18,29 @@ const windows = (vacant) => {
   return `${glow}\n${panes}\n${clips}\n<g fill="#4a3222" opacity=".62" filter="url(#sil)">\n${people}\n</g>`;
 };
 
-export const skyStars = (art) => `<svg class="skystars" aria-hidden="true" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%"><path d="${art.st2}" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".5"></path><path d="${art.st1}" stroke="#fffbe8" stroke-width="2.2" stroke-linecap="round" opacity=".95"></path>
-<g class="ufo"><g transform="translate(-120 220) scale(1.4)">
-<polygon class="beam" points="-12,8 12,8 34,35 -34,35" fill="#d4ff9a" opacity=".3"></polygon>
+// スマホの縦画面用の空。画面の上から屋根の後ろまで1枚でつながる（下端をそろえて敷く）
+export const skyStars = (art) => `<svg class="skystars" aria-hidden="true" viewBox="0 0 1000 1600" preserveAspectRatio="xMidYMax slice" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<defs>
+<linearGradient id="tallSkyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#040a1c"></stop><stop offset=".4" stop-color="#0c1a3d"></stop><stop offset=".62" stop-color="#132a57"></stop><stop offset=".82" stop-color="#365989"></stop><stop offset="1" stop-color="#7d7a9c"></stop></linearGradient>
+<radialGradient id="tallHalo"><stop offset="0" stop-color="#f7f0d8" stop-opacity=".45"></stop><stop offset=".4" stop-color="#cfd9f0" stop-opacity=".15"></stop><stop offset="1" stop-color="#cfd9f0" stop-opacity="0"></stop></radialGradient>
+<linearGradient id="tallCloudG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3d2ef"></stop><stop offset=".35" stop-color="#5873a6"></stop><stop offset="1" stop-color="#1a2b52"></stop></linearGradient>
+</defs>
+<rect width="1000" height="1600" fill="url(#tallSkyG)"></rect>
+<g stroke-linecap="round">
+<path d="${art.st2}" stroke="#ffffff" stroke-width="1.6" opacity=".5"></path><path d="${art.st1}" stroke="#fffbe8" stroke-width="2.6" opacity=".95"></path>
+<g transform="translate(1000 330) scale(-1 1)"><path d="${art.st2}" stroke="#ffffff" stroke-width="1.6" opacity=".45"></path><path d="${art.st1}" stroke="#fffbe8" stroke-width="2.6" opacity=".8"></path></g>
+<g transform="translate(0 660)"><path d="${art.st2}" stroke="#ffffff" stroke-width="1.4" opacity=".3"></path><path d="${art.st1}" stroke="#fffbe8" stroke-width="2.2" opacity=".55"></path></g>
+</g>
+<circle cx="720" cy="330" r="190" fill="url(#tallHalo)"></circle>
+<circle cx="720" cy="330" r="40" fill="#f8f1da"></circle>
+<g transform="translate(0 600)">
+<path d="${art.cl1}" fill="url(#tallCloudG)" opacity=".92"></path>
+<path d="${art.cl2}" fill="url(#tallCloudG)" opacity=".85"></path>
+<path d="${art.cl3}" fill="url(#tallCloudG)" opacity=".7"></path>
+</g>
+<g transform="translate(260 180) scale(.8)" opacity=".55"><path d="${art.cl2}" fill="url(#tallCloudG)"></path></g>
+<g class="ufo"><g transform="translate(-120 520) scale(1.4)">
+<polygon class="beam" points="-12,8 12,8 34,40 -34,40" fill="#d4ff9a" opacity=".3"></polygon>
 <ellipse cx="0" cy="-4" rx="15" ry="12" fill="#cfe8ff" opacity=".85"></ellipse>
 <ellipse cx="0" cy="3" rx="38" ry="9" fill="#9aa7c0"></ellipse>
 <ellipse cx="0" cy="1" rx="38" ry="3" fill="#dfe6f2" opacity=".6"></ellipse>
